@@ -1,0 +1,13 @@
+{
+	"folders": [
+		{
+			"path": "../car-rental-frontend"
+		},
+		{
+			"path": "../car-rental-backend"
+		}
+	],
+	"settings": {
+		"java.configuration.updateBuildConfiguration": "interactive"
+	}
+}
