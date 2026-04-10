@@ -46,6 +46,10 @@ public class Booking {
     @Builder.Default
     private Status status = Status.PENDING;
 
+    @Enumerated(EnumType.STRING)
+    @Builder.Default
+    private RentalType rentalType = RentalType.HOURLY;
+
     @Column(name = "admin_note")
     private String adminNote;
 
@@ -59,5 +63,9 @@ public class Booking {
 
     public enum Status {
         PENDING, APPROVED, REJECTED, COMPLETED, CANCELLED
+    }
+
+    public enum RentalType {
+        DAILY, HOURLY
     }
 }

@@ -65,7 +65,7 @@ public class CarVariantController {
     public ResponseEntity<String> toggleActive(@PathVariable String id) {
         CarVariantResponse variantResponse = carVariantService.toggleActive(id);
         return ResponseEntity
-                .ok("Variant" + (variantResponse.getIsDeleted() ? "deactivated " : "activated ") + "successfully.");
+                .ok("Variant " + (variantResponse.getIsDeleted() ? "deactivated " : "activated ") + "successfully.");
 
     }
 

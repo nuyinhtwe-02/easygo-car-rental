@@ -43,7 +43,8 @@ public class SecurityConfig {
                                                                 "/api/auth/customer/reset-password",
                                                                 "/api/auth/customer/verify-email",
                                                                 "/api/admins/verify-and-create",
-                                                                "/uploads/car-variants/**"
+                                                                "/uploads/car-variants/**",
+                                                                "/api/variants/browse"
 
                                                 ).permitAll()
 
@@ -79,8 +80,7 @@ public class SecurityConfig {
                                                 .requestMatchers(
                                                                 "/api/bookings/customer/**",
                                                                 "/api/payments/customer/**",
-                                                                "/api/returns/customer/**",
-                                                                "/api/variants/browse")
+                                                                "/api/returns/customer/**")
                                                 .hasRole("CUSTOMER")
 
                                                 .requestMatchers("/api/files/licenses/**", "/api/files/profiles/**")
@@ -101,7 +101,7 @@ public class SecurityConfig {
 
                 CorsConfiguration config = new CorsConfiguration();
                 config.setAllowedOrigins(List.of("http://localhost:3000"));
-                config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE"));
+                config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "PATCH"));
                 config.setAllowedHeaders(List.of("*"));
                 config.setAllowCredentials(true);
                 UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
