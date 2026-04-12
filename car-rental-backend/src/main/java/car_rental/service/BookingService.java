@@ -70,15 +70,24 @@ public class BookingService {
         }
 
         if (rentalType == Booking.RentalType.DAILY) {
-            days = ChronoUnit.DAYS.between(request.getStartDate(), request.getEndDate());
-            carPrice = car.getVariant().getPricePerDay();
-            totalAmount = carPrice * (int) days;
+            hours = ChronoUnit.HOURS.between(
+                    request.getStartDate(), request.getEndDate());
+            days = (long) Math.ceil(hours / 24.0);
+            if (days < 1)
+                days = 1;
+
+            totalAmount = car.getVariant().getPricePerDay() * (int) days;
 
         }
         if (rentalType == Booking.RentalType.HOURLY) {
-            hours = ChronoUnit.HOURS.between(request.getStartDate(), request.getEndDate());
-            carPrice = car.getVariant().getPricePerHour();
-            totalAmount = carPrice * (int) hours;
+            long totalMinutes = ChronoUnit.MINUTES.between(
+                    request.getStartDate(), request.getEndDate());
+            hours = (long) Math.ceil(totalMinutes / 60.0);
+
+            if (hours < 1)
+                hours = 1;
+
+            totalAmount = car.getVariant().getPricePerHour() * (int) hours;
         }
         if (totalAmount == null) {
             throw new RuntimeException("Could not calculate total amount.");

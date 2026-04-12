@@ -12,10 +12,12 @@ import car_rental.dto.request.PaymentRequest;
 import car_rental.dto.response.PaymentResponse;
 import car_rental.model.Admin;
 import car_rental.model.Booking;
+import car_rental.model.Car;
 import car_rental.model.Payment;
 import car_rental.model.Payment.PaymentMethod;
 import car_rental.repository.AdminRepository;
 import car_rental.repository.BookingRepository;
+import car_rental.repository.CarRepository;
 import car_rental.repository.PaymentRepository;
 import car_rental.util.EnumConverter;
 import car_rental.util.IdGenerator;
@@ -29,6 +31,7 @@ public class PaymentService {
     private final BookingRepository bookingRepository;
     private final AdminRepository adminRepository;
     private final FileStorageService fileStorageService;
+    private final CarRepository carRepository;
 
     public PaymentResponse submitPayment(String customerId, PaymentRequest request, MultipartFile screenshot)
             throws IOException {
@@ -85,7 +88,8 @@ public class PaymentService {
                 .carInfo(payment.getBooking().getCar().getVariant().getBrand().getName() + ","
                         + payment.getBooking().getCar().getVariant().getModel().getName() + "'"
                         + payment.getBooking().getCar().getVariant().getColor())
-                .amount(payment.getAmount()).paymentMethod(payment.getPaymentMethod().name())
+                .amount(payment.getAmount())
+                .paymentMethod(payment.getPaymentMethod() != null ? payment.getPaymentMethod().name() : null)
                 .referenceNo(payment.getReferenceNo()).paymentScreenshot(payment.getPaymentScreenshot())
                 .paymentType(payment.getPaymentType().name()).status(payment.getStatus().name())
                 .verifiedBy(payment.getVerifiedBy() != null ? payment.getVerifiedBy().getFullName() : null)
@@ -93,7 +97,7 @@ public class PaymentService {
     }
 
     public List<PaymentResponse> getMyPayments(String customerId) {
-        return paymentRepository.fingByBooking_Customer_Id(customerId).stream().map(this::maptToPaymentResponse)
+        return paymentRepository.findByBooking_Customer_Id(customerId).stream().map(this::maptToPaymentResponse)
                 .collect(Collectors.toList());
     }
 
@@ -153,7 +157,10 @@ public class PaymentService {
         }
 
         payment.setStatus(Payment.Status.FAILED);
+        payment.getBooking().getCar().setStatus(Car.Status.AVAILABLE);
+        carRepository.save(payment.getBooking().getCar());
         paymentRepository.save(payment);
+
         return maptToPaymentResponse(payment);
     }
 

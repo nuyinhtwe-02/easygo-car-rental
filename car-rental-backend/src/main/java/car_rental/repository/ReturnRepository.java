@@ -17,4 +17,8 @@ public interface ReturnRepository extends JpaRepository<Return, String> {
             java.time.LocalDateTime from,
             java.time.LocalDateTime to);
 
+    boolean existsByBooking_Id(String bookingId);
+
+    List<Return> findByBooking_Customer_Id(String customerId);
+
 }

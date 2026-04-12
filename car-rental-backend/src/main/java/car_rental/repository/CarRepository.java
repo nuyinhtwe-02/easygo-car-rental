@@ -23,4 +23,8 @@ public interface CarRepository extends JpaRepository<Car, String> {
 
     List<Car> findByVariant_IdAndStatusAndIsDeletedFalse(String variantId, Car.Status status);
 
+    long countByStatusAndIsDeletedFalse(Car.Status status);
+
+    long countByIsDeletedFalse();
+
 }

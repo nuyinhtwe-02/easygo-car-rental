@@ -24,4 +24,9 @@ public interface PaymentRepository extends JpaRepository<Payment, String> {
     List<Payment> findByBooking_Customer_Id(String customerId);
 
     boolean existsByBooking_Id(String bookingId);
+
+    long countByStatus(Payment.Status status);
+
+    List<Payment> findTop5ByOrderByPaymentDateDesc();
+
 }

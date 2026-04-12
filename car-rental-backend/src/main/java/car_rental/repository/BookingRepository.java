@@ -18,4 +18,12 @@ public interface BookingRepository extends JpaRepository<Booking, String> {
     List<Booking> findByCustomer_IdAndStatus(String customerId, Booking.Status status);
 
     List<Booking> findByCreatedAtBetween(LocalDateTime from, LocalDateTime to);
+
+    long countByStatus(Booking.Status status);
+
+    List<Booking> findTop5ByOrderByCreatedAtDesc();
+
+    long countByCreatedAtBetween(LocalDateTime from, LocalDateTime to);
+
+    long countByCustomer_Id(String customerId);
 }

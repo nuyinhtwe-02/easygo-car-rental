@@ -38,7 +38,7 @@ public class Payment {
     private Integer amount;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "payment_method", nullable = false)
+    @Column(name = "payment_method", nullable = true)
     private PaymentMethod paymentMethod;
 
     @Column(name = "reference_no")
