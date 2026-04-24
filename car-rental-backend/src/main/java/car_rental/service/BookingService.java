@@ -3,6 +3,7 @@ package car_rental.service;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
@@ -16,10 +17,12 @@ import car_rental.model.Booking;
 import car_rental.model.Car;
 import car_rental.model.CarVariant;
 import car_rental.model.Customer;
+import car_rental.model.Return;
 import car_rental.repository.AdminRepository;
 import car_rental.repository.BookingRepository;
 import car_rental.repository.CarRepository;
 import car_rental.repository.CustomerRepository;
+import car_rental.repository.ReturnRepository;
 import car_rental.util.EnumConverter;
 import car_rental.util.IdGenerator;
 import lombok.RequiredArgsConstructor;
@@ -32,6 +35,7 @@ public class BookingService {
     private final CarRepository carRepository;
     private final CustomerRepository customerRepository;
     private final AdminRepository adminRepository;
+    private final ReturnRepository returnRepository;
     ObjectMapper mapper = new ObjectMapper();
 
     public BookingResponse createBooking(String customerId, BookingRequest request) {
@@ -211,6 +215,11 @@ public class BookingService {
     }
 
     private BookingResponse mapTBookingResponse(Booking booking) {
+        Optional <Return> returnRecord = returnRepository.findByBooking_Id(booking.getId());
+        boolean isReturned = returnRecord.isPresent();
+        String returnId = isReturned ? returnRecord.get().getId() : null;
+        Integer lateFee = isReturned ? returnRecord.get().getLateFee():0;
+        Boolean isLate = isReturned ? returnRecord.get().getIsLate():false;
 
         return BookingResponse.builder().id(booking.getId()).customerId(booking.getCustomer().getId())
                 .customerName(booking.getCustomer().getFullName())
@@ -221,7 +230,7 @@ public class BookingService {
                 .startDate(booking.getStartDate()).endDate(booking.getEndDate()).totalAmount(booking.getTotalAmount())
                 .status(booking.getStatus().name()).adminNote(booking.getAdminNote())
                 .approvedBy(booking.getApprovedBy() != null ? booking.getApprovedBy().getFullName() : null)
-                .createdAt(booking.getCreatedAt().toString()).build();
+                  .isReturned(isReturned).returnId(returnId).lateFee(lateFee).isLate(isLate) .createdAt(booking.getCreatedAt().toString()).build();
 
     }
 

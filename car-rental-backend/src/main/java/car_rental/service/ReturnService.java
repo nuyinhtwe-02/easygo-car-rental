@@ -151,4 +151,113 @@ public class ReturnService {
                 .createdAt(carReturn.getCreatedAt())
                 .build();
     }
+public ReturnResponse createReturn(
+        String bookingId,
+        ReturnRequest request) {
+
+    Booking booking = bookingRepository.findById(bookingId)
+            .orElseThrow(() -> new RuntimeException(
+                    "Booking not found"));
+
+ 
+    if (booking.getStatus() != Booking.Status.COMPLETED) {
+        throw new RuntimeException(
+            "Booking payment must be verified " +
+            "before recording return");
+    }
+
+    if (returnRepository.existsByBooking_Id(bookingId)) {
+        throw new RuntimeException(
+            "Return already recorded for this booking");
+    }
+
+    LocalDateTime expectedReturn = booking.getEndDate();
+    LocalDateTime actualReturn   = request.getActualReturn();
+
+    if (actualReturn.isAfter(LocalDateTime.now())) {
+        throw new RuntimeException(
+            "Actual return date cannot be in the future");
+    }
+
+    boolean    isLate   = actualReturn.isAfter(expectedReturn);
+    int        lateHours = 0;
+    int        lateDays  = 0;
+    Integer    lateFee   = 0;
+
+    if (isLate) {
+
+        long totalLateMinutes = ChronoUnit.MINUTES.between(
+                expectedReturn, actualReturn);
+        long totalLateHours = (long) Math.ceil(
+                totalLateMinutes / 60.0);
+
+        lateHours = (int) totalLateHours;
+
+        CarVariant variant = booking.getCar().getVariant();
+
+        if (totalLateHours < 24) {
+            if (variant.getPricePerHour() != null) {
+                lateFee = variant.getPricePerHour()
+                        * (int) totalLateHours;
+            } else {
+                lateDays = 1;
+                lateFee = new BigDecimal(
+                        variant.getPricePerDay())
+                        .multiply(variant.getPenaltyRate())
+                        .setScale(0, RoundingMode.HALF_UP)
+                        .intValue();
+            }
+        } else {
+            lateDays = (int) Math.ceil(
+                    totalLateHours / 24.0);
+            lateFee = new BigDecimal(
+                    variant.getPricePerDay())
+                    .multiply(BigDecimal.valueOf(lateDays))
+                    .multiply(variant.getPenaltyRate())
+                    .setScale(0, RoundingMode.HALF_UP)
+                    .intValue();
+        }
+    }
+
+    String returnId = IdGenerator.withDate(
+            "RET", returnRepository.count());
+
+    Return returnRecord = Return.builder()
+            .id(returnId)
+            .booking(booking)
+            .expectedReturn(expectedReturn)
+            .actualReturn(actualReturn)
+            .isLate(isLate)
+            .lateHours(lateHours)
+            .lateDays(lateDays)
+            .lateFee(lateFee)
+            .conditionNote(request.getConditionNote())
+            .createdAt(LocalDateTime.now())
+            .build();
+
+    returnRepository.save(returnRecord);
+
+    Car car = booking.getCar();
+    car.setStatus(Car.Status.AVAILABLE);
+    carRepository.save(car);
+
+    if (lateFee > 0) {
+        String lateFeePaymentId = IdGenerator.withDate(
+                "PAY", paymentRepository.count());
+
+        Payment lateFeePayment = Payment.builder()
+                .id(lateFeePaymentId)
+                .booking(booking)
+                .amount(lateFee)
+                .paymentType(Payment.PaymentType.LATE_FEE)
+                .status(Payment.Status.PENDING)
+                .paymentMethod(null) // set when admin verifies
+                .paymentDate(LocalDateTime.now())
+                .build();
+
+        paymentRepository.save(lateFeePayment);
+    }
+
+    return mapToResponse(returnRecord);
+}
 }

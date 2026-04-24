@@ -7,6 +7,7 @@ import car_rental.model.Payment;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface PaymentRepository extends JpaRepository<Payment, String> {
@@ -19,7 +20,7 @@ public interface PaymentRepository extends JpaRepository<Payment, String> {
 
     List<Payment> findByPaymentDateBetween(LocalDateTime from, LocalDateTime to);
 
-    List<Payment> findByBooking_IdAndPaymentType(String bookingId, Payment.PaymentType paymentType);
+    Optional<Payment> findByBooking_IdAndPaymentType(String bookingId, Payment.PaymentType paymentType);
 
     List<Payment> findByBooking_Customer_Id(String customerId);
 
@@ -28,5 +29,7 @@ public interface PaymentRepository extends JpaRepository<Payment, String> {
     long countByStatus(Payment.Status status);
 
     List<Payment> findTop5ByOrderByPaymentDateDesc();
+    
+    
 
 }

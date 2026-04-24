@@ -12,7 +12,6 @@ import car_rental.dto.response.PaymentResponse;
 import car_rental.service.PaymentService;
 import lombok.RequiredArgsConstructor;
 
-import java.io.IOException;
 import java.util.List;
 
 import org.springframework.http.ResponseEntity;
@@ -33,7 +32,7 @@ public class PaymentController {
     @PostMapping("/customer")
     public ResponseEntity<PaymentResponse> submitPayment(@RequestPart("data") PaymentRequest request,
             @RequestPart(value = "screenshot", required = false) MultipartFile screenshot,
-            Authentication authentication) throws IOException {
+            Authentication authentication) throws Exception {
         // TODO: process POST request
         String customerId = (String) authentication.getDetails();
 

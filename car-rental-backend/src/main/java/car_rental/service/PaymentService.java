@@ -3,6 +3,7 @@ package car_rental.service;
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
@@ -33,55 +34,105 @@ public class PaymentService {
     private final FileStorageService fileStorageService;
     private final CarRepository carRepository;
 
-    public PaymentResponse submitPayment(String customerId, PaymentRequest request, MultipartFile screenshot)
-            throws IOException {
+   public PaymentResponse submitPayment(
+        String customerId,
+        PaymentRequest request,
+        MultipartFile screenshot) throws Exception {
 
-        Booking booking = bookingRepository.findById(request.getBookingId())
-                .orElseThrow(() -> new RuntimeException("Booking not found."));
-        if (!booking.getCustomer().getId().equals(customerId)) {
-            throw new RuntimeException("Access denied.");
-        }
+    Booking booking = bookingRepository
+            .findById(request.getBookingId())
+            .orElseThrow(() -> new RuntimeException(
+                    "Booking not found"));
 
-        if (booking.getStatus() != Booking.Status.APPROVED) {
-            throw new RuntimeException("Booking must be approved before payment.");
-
-        }
-
-        if (paymentRepository.existsByBooking_Id(request.getBookingId())) {
-            throw new RuntimeException("Payment already submitted for this booking.");
-        }
-        Payment.PaymentMethod paymentMethod = EnumConverter.parseEnum(Payment.PaymentMethod.class,
-                request.getPaymentMethod(), "payment method.");
-        if ((paymentMethod == Payment.PaymentMethod.KBZPAY
-                || paymentMethod == Payment.PaymentMethod.AYAPAY)) {
-
-            if (request.getReferenceNo() == null || request.getReferenceNo().isBlank()) {
-                throw new IllegalArgumentException("Reference number required for KBZPay/AYAPay");
-
-            }
-
-            if (screenshot == null) {
-                throw new IllegalArgumentException("Payment screenshot required for KBZPay/AYAPay");
-            }
-
-        }
-        String paymentId = IdGenerator.withDate("PAY", paymentRepository.count());
-        String screenshotPath = null;
-        if (screenshot != null && !screenshot.isEmpty()) {
-            screenshotPath = fileStorageService.saveFileWithId(screenshot, "payments", paymentId);
-
-        }
-
-        Payment payment = Payment.builder().id(paymentId).booking(booking).amount(booking.getTotalAmount())
-                .paymentMethod(paymentMethod)
-                .paymentType(Payment.PaymentType.BOOKING)
-                .referenceNo(request.getReferenceNo()).status(Payment.Status.PENDING).verifiedBy(null)
-                .paymentDate(LocalDateTime.now()).paymentScreenshot(screenshotPath).build();
-        paymentRepository.save(payment);
-        return maptToPaymentResponse(payment);
-
+    if (!booking.getCustomer().getId()
+            .equals(customerId)) {
+        throw new RuntimeException("Access denied");
     }
 
+    if (booking.getStatus() != Booking.Status.APPROVED) {
+        throw new RuntimeException(
+            "Booking must be approved before payment");
+    }
+
+    Optional<Payment> existingPayment = paymentRepository
+            .findByBooking_IdAndPaymentType(
+                    request.getBookingId(),
+                    Payment.PaymentType.BOOKING);
+
+    if (existingPayment.isPresent()) {
+        Payment.Status status =
+                existingPayment.get().getStatus();
+
+        if (status == Payment.Status.PENDING) {
+            throw new RuntimeException(
+                "Payment already submitted. " +
+                "Waiting for admin verification.");
+        }
+        if (status == Payment.Status.PAID) {
+            throw new RuntimeException(
+                "Payment already verified " +
+                "for this booking.");
+        }
+    }
+
+    if (!request.getPaymentMethod().equals("CASH")) {
+        if (request.getReferenceNo() == null
+                || request.getReferenceNo().isEmpty()) {
+            throw new RuntimeException(
+                "Reference number required " +
+                "for KBZPay/AYAPay");
+        }
+        if (screenshot == null
+                || screenshot.isEmpty()) {
+            throw new RuntimeException(
+                "Screenshot required " +
+                "for KBZPay/AYAPay");
+        }
+    }
+
+    String screenshotPath = null;
+    if (screenshot != null && !screenshot.isEmpty()) {
+        screenshotPath = fileStorageService.saveFileWithId(
+                screenshot, "payments",
+                request.getBookingId());
+    }
+
+  
+    if (existingPayment.isPresent()) {
+
+        Payment payment = existingPayment.get();
+
+        payment.setPaymentMethod(
+                Payment.PaymentMethod.valueOf(
+                        request.getPaymentMethod()));
+        payment.setReferenceNo(request.getReferenceNo());
+        payment.setPaymentScreenshot(screenshotPath);
+        payment.setStatus(Payment.Status.PENDING);
+        payment.setPaymentDate(LocalDateTime.now());
+
+        paymentRepository.save(payment);
+        return maptToPaymentResponse(payment);
+    }
+
+    String paymentId = IdGenerator.withDate(
+            "PAY", paymentRepository.count());
+
+    Payment payment = Payment.builder()
+            .id(paymentId)
+            .booking(booking)
+            .amount(booking.getTotalAmount())
+            .paymentMethod(Payment.PaymentMethod.valueOf(
+                    request.getPaymentMethod()))
+            .referenceNo(request.getReferenceNo())
+            .paymentScreenshot(screenshotPath)
+            .paymentType(Payment.PaymentType.BOOKING)
+            .status(Payment.Status.PENDING)
+            .paymentDate(LocalDateTime.now())
+            .build();
+
+    paymentRepository.save(payment);
+    return maptToPaymentResponse(payment);
+}
     private PaymentResponse maptToPaymentResponse(Payment payment) {
         return PaymentResponse.builder().id(payment.getId()).bookingId(payment.getBooking().getId())
                 .customerName(payment.getBooking().getCustomer().getFullName())

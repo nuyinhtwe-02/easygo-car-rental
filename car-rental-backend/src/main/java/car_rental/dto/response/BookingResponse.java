@@ -30,4 +30,9 @@ public class BookingResponse {
     private String approvedBy;
     private String createdAt;
 
+    private String returnId;
+    private  Boolean isReturned;
+    private Integer lateFee;
+    private Boolean isLate;
+
 }

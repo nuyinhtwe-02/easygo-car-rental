@@ -3,6 +3,7 @@ package car_rental.controller;
 import car_rental.dto.request.ReturnRequest;
 import car_rental.dto.response.ReturnResponse;
 import car_rental.service.ReturnService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 import java.util.List;
@@ -24,14 +25,25 @@ import org.springframework.web.bind.annotation.RequestBody;
 public class ReturnController {
     private final ReturnService returnService;
 
-    @PostMapping("/customer")
-    public ResponseEntity<ReturnResponse> submitReturn(Authentication authentication,
-            @RequestBody ReturnRequest request) {
-        // TODO: process POST request
-        String customerId = (String) authentication.getDetails();
+    // @PostMapping("/admin/{bookingId}")
+    // public ResponseEntity<ReturnResponse> submitReturn(Authentication authentication,
+    //         @RequestBody ReturnRequest request) {
+    //     // TODO: process POST request
+    //     String customerId = (String) authentication.getDetails();
 
-        return ResponseEntity.ok(returnService.submitReturn(customerId, request));
-    }
+    //     return ResponseEntity.ok(returnService.submitReturn(customerId, request));
+    // } 
+    @PostMapping("/admin/{bookingId}")
+     public ResponseEntity<ReturnResponse> createReturn(
+        @PathVariable String bookingId,
+        @Valid @RequestBody ReturnRequest request,
+        Authentication authentication) {
+
+    String adminId = (String) authentication.getDetails();
+    ReturnResponse response = returnService
+            .createReturn(bookingId, request);
+    return ResponseEntity.ok(response);
+}
 
     @GetMapping("/customer")
     public ResponseEntity<List<ReturnResponse>> getMyReturns(Authentication authentication) {
