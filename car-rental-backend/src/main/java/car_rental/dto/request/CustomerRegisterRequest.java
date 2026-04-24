@@ -27,7 +27,7 @@ public class CustomerRegisterRequest {
     private String confirmPassword;
 
     @NotBlank(message = "Phone is required")
-    @Pattern(regexp = "^[0-9]{9,11}$", message = "Phone number must be 9 to 11 digits")
+    @Pattern(regexp = "^[0-9]{9,11}$", message = "Phone number must be 9 to 11 digits and dose not contain sign.")
     private String phone;
     private String address;
 

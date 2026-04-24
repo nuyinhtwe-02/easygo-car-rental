@@ -164,12 +164,12 @@ public class AuthService {
         String frontPath = null;
         String backPath = null;
 
-        if (licenseFront != null && licenseFront.isEmpty()) {
+        if (licenseFront != null && !licenseFront.isEmpty()) {
 
             frontPath = fileStorageService.saveLicense(licenseFront, "front", customerId);
 
         }
-        if (licenseBack != null && licenseBack.isEmpty()) {
+        if (licenseBack != null && !licenseBack.isEmpty()) {
 
             backPath = fileStorageService.saveLicense(licenseBack, "back", customerId);
 

@@ -28,9 +28,9 @@ public class CarVariantController {
 
     private final CarVariantService carVariantService;
 
-    @PostMapping
+    @PostMapping(consumes = "multipart/form-data")
     public ResponseEntity<CarVariantResponse> createVariant(@RequestPart("variant") CarVariantRequest request,
-            @RequestPart(value = "image", required = false) MultipartFile image) throws Exception {
+            @RequestPart(value = "carImage", required = false) MultipartFile image) throws Exception {
         // TODO: process POST request
 
         CarVariantResponse response = carVariantService.createVariant(request, image);
@@ -53,7 +53,7 @@ public class CarVariantController {
     @PutMapping("/{id}")
     public ResponseEntity<CarVariantResponse> updateVariant(@PathVariable String id,
             @RequestPart("variant") CarVariantRequest request,
-            @RequestPart(value = "variant", required = false) MultipartFile image) throws Exception {
+            @RequestPart(value = "carImage", required = false) MultipartFile image) throws Exception {
 
         CarVariantResponse response = carVariantService.updateVariant(id, request, image);
         // TODO: process PUT request

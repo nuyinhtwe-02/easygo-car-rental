@@ -73,7 +73,7 @@ public class EmailService {
                         "OTP Code: " + otp + "\n" +
                         "━━━━━━━━━━━━━━━━━━━━━━━━\n\n" +
                         "Click the link below to verify your email:\n" +
-                        "http://localhost:3000/admin/verify-email?email=" + toEmail + "\n\n" +
+                        "http://localhost:5173/admin/verify-email?email=" + toEmail + "\n\n" +
                         "Important:\n" +
                         "- This OTP is valid for 10 minutes only\n" +
                         "- Do not share this OTP with anyone\n" +
@@ -93,7 +93,7 @@ public class EmailService {
                         "Your administrator account has been successfully created.\n" +
                         "Below are your login credentials:\n\n" +
                         "━━━━━━━━━━━━━━━━━━━━━━━━\n" +
-                        "Login URL:  http://localhost:3000/admin/login\n" +
+                        "Login URL:  http://localhost:5173/admin/login\n" +
                         "Email:      " + toEmail + "\n" +
                         "Password:   " + tempPassword + "\n" +
                         "━━━━━━━━━━━━━━━━━━━━━━━━\n\n" +

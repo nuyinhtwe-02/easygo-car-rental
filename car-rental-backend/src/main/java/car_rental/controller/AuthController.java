@@ -2,6 +2,7 @@ package car_rental.controller;
 
 import java.util.List;
 
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -77,7 +78,7 @@ public class AuthController {
         return ResponseEntity.ok("Password reset successfully");
     }
 
-    @PostMapping("/customer/register")
+    @PostMapping(value="/customer/register", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<String> customerRegister(
             @Valid @RequestPart("data") CustomerRegisterRequest request,
             @RequestPart("licenseFrontImage") MultipartFile licenseFrontImage,

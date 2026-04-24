@@ -53,7 +53,7 @@ public class JwtFilter extends OncePerRequestFilter {
         // continue to controller
         filterChain.doFilter(request, response);
 
-        throw new UnsupportedOperationException("Unimplemented method 'doFilterInternal'");
+        // throw new UnsupportedOperationException("Unimplemented method 'doFilterInternal'");
     }
 
 }

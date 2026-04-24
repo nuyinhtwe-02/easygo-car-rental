@@ -73,7 +73,7 @@ public class CarService {
         car.setStatus(Car.Status.valueOf(request.getStatus()));
         car.setRegistrationNumber(request.getRegistrationNumber());
         CarVariant variant = carVariantRepository.findByIdAndIsDeletedFalse(request.getVariantId())
-                .orElseThrow(() -> new RuntimeException("Variant not found."));
+                .orElseThrow(() -> new RuntimeException("Variant not found." + request.getVariantId()));
 
         car.setVariant(variant);
         carRepository.save(car);
@@ -91,7 +91,7 @@ public class CarService {
     private CarResponse maptoCarResponse(Car car) {
         return CarResponse.builder().id(car.getId()).brandName(car.getVariant().getBrand().getName())
                 .modelName(car.getVariant().getModel().getName()).variantId(car.getVariant().getId())
-                .registrationNumber(car.getRegistrationNumber()).status(car.getStatus().name())
+                .registrationNumber(car.getRegistrationNumber()).status(car.getStatus().name()).color(car.getVariant().getColor())
                 .createdAt(car.getCreatedAt().toString()).isDeleted(car.getIsDeleted()).build();
     }
 

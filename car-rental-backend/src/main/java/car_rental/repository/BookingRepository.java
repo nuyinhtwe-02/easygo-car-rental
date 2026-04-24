@@ -1,6 +1,8 @@
 package car_rental.repository;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import car_rental.model.Booking;
@@ -26,4 +28,17 @@ public interface BookingRepository extends JpaRepository<Booking, String> {
     long countByCreatedAtBetween(LocalDateTime from, LocalDateTime to);
 
     long countByCustomer_Id(String customerId);
+
+@Query("SELECT COUNT(b) > 0 FROM Booking b " +
+       "WHERE b.car.id = :carId " +
+       "AND b.status IN ('PENDING', 'APPROVED') " +
+       "AND b.id != :excludeId " +
+       "AND b.startDate < :endDate " +
+       "AND b.endDate > :startDate")   
+        boolean existsOverlappingBooking(
+        @Param("carId") String carId,
+        @Param("startDate") LocalDateTime startDate,
+        @Param("endDate") LocalDateTime endDate,
+        @Param("excludeId") String excludeId
+    );
 }

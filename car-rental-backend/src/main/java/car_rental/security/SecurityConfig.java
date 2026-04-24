@@ -44,7 +44,15 @@ public class SecurityConfig {
                                                                 "/api/auth/customer/verify-email",
                                                                 "/api/admins/verify-and-create",
                                                                 "/uploads/car-variants/**",
-                                                                "/api/variants/browse"
+                                                                "/api/variants/browse",
+                                                                 "/uploads/payments/**",
+                                                                  "/uploads/profiles/**",   
+                                                                "/uploads/licenses/**" ,
+                                                                 "/api/categories/**",
+                                                                "/api/brands/**",
+                                                                "/api/models/**",
+                                                                "/api/variants/**",
+                                                                "api/cars/**"
 
                                                 ).permitAll()
 
@@ -57,16 +65,14 @@ public class SecurityConfig {
 
                                                 .requestMatchers(
                                                                 "/api/admins/profile",
+                                                                 
 
                                                                 "/api/admins/{id}")
                                                 .hasAnyRole("ADMIN", "SUPER_ADMIN")
                                                 .requestMatchers(
                                                                 "/api/cars/**",
                                                                 "/api/drivers/**",
-                                                                "/api/categories/**",
-                                                                "/api/brands/**",
-                                                                "/api/models/**",
-                                                                "/api/variants/**",
+                                                               
                                                                 "/api/bookings/admin/**",
                                                                 "/api/payments/admin/**",
                                                                 "/api/returns/admin/**",
@@ -74,6 +80,7 @@ public class SecurityConfig {
                                                                 "/api/dashboard/**",
                                                                 "/api/files/payments/**",
                                                                 "/api/admin/profile"
+                                                               
 
                                                 ).hasAnyRole("ADMIN", "SUPER_ADMIN")
 
@@ -100,7 +107,7 @@ public class SecurityConfig {
         public CorsConfigurationSource corsConfigurationSource() {
 
                 CorsConfiguration config = new CorsConfiguration();
-                config.setAllowedOrigins(List.of("http://localhost:3000"));
+                config.setAllowedOrigins(List.of("http://localhost:5173"));
                 config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "PATCH"));
                 config.setAllowedHeaders(List.of("*"));
                 config.setAllowCredentials(true);

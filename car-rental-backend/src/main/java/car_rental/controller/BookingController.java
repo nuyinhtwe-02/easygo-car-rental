@@ -11,6 +11,7 @@ import lombok.RequiredArgsConstructor;
 
 import java.net.Authenticator;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -75,7 +76,9 @@ public class BookingController {
 
     @PatchMapping("/admin/{id}/reject")
     public ResponseEntity<BookingResponse> rejectBooking(
-            @PathVariable String id, @RequestParam String adminNote) {
+            @PathVariable String id,  @RequestBody Map<String, String> body) {
+                    String adminNote = body.get("adminNote");
+
         return ResponseEntity.ok(bookingService.rejectBooking(id, adminNote));
     }
 

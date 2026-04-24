@@ -69,6 +69,23 @@ public class BookingService {
             throw new RuntimeException("This car is not available for houly rental.");
         }
 
+
+
+        boolean hasOverlap = bookingRepository
+            .existsOverlappingBooking(
+                car.getId(),
+                request.getStartDate(),
+                request.getEndDate(),
+                "NONE"  
+            );
+
+        if (hasOverlap) {
+            throw new RuntimeException(
+                "Car is not available for the selected dates. " +
+                "Please choose different dates.");
+        }
+
+
         if (rentalType == Booking.RentalType.DAILY) {
             hours = ChronoUnit.HOURS.between(
                     request.getStartDate(), request.getEndDate());
@@ -151,6 +168,20 @@ public class BookingService {
         if (booking.getStatus() != Booking.Status.PENDING) {
             throw new RuntimeException("Only pending bookings can be approved.");
 
+        }
+
+        boolean hasOverlap = bookingRepository
+            .existsOverlappingBooking(
+                booking.getCar().getId(),
+                booking.getStartDate(),
+                booking.getEndDate(),
+                booking.getId()  
+            );
+
+        if (hasOverlap) {
+            throw new RuntimeException(
+                "Cannot approve. This car already has " +
+                "an approved booking for this time period.");
         }
         Admin admin = adminRepository.findById(adminId).orElseThrow(() -> new RuntimeException("Admin not found."));
         booking.setStatus(Booking.Status.APPROVED);
