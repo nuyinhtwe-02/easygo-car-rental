@@ -13,32 +13,26 @@ import java.util.List;
 @Repository
 public interface BookingRepository extends JpaRepository<Booking, String> {
 
-    List<Booking> findByCustomer_Id(String customerId);
+	List<Booking> findByCustomer_Id(String customerId);
 
-    List<Booking> findByStatus(Booking.Status status);
+	List<Booking> findByStatus(Booking.Status status);
 
-    List<Booking> findByCustomer_IdAndStatus(String customerId, Booking.Status status);
+	List<Booking> findByCustomer_IdAndStatus(String customerId, Booking.Status status);
 
-    List<Booking> findByCreatedAtBetween(LocalDateTime from, LocalDateTime to);
+	List<Booking> findByCreatedAtBetween(LocalDateTime from, LocalDateTime to);
 
-    long countByStatus(Booking.Status status);
+	long countByStatus(Booking.Status status);
 
-    List<Booking> findTop5ByOrderByCreatedAtDesc();
+	List<Booking> findTop5ByOrderByCreatedAtDesc();
 
-    long countByCreatedAtBetween(LocalDateTime from, LocalDateTime to);
+	long countByCreatedAtBetween(LocalDateTime from, LocalDateTime to);
 
-    long countByCustomer_Id(String customerId);
+	long countByCustomer_Id(String customerId);
 
-@Query("SELECT COUNT(b) > 0 FROM Booking b " +
-       "WHERE b.car.id = :carId " +
-       "AND b.status IN ('PENDING', 'APPROVED') " +
-       "AND b.id != :excludeId " +
-       "AND b.startDate < :endDate " +
-       "AND b.endDate > :startDate")   
-        boolean existsOverlappingBooking(
-        @Param("carId") String carId,
-        @Param("startDate") LocalDateTime startDate,
-        @Param("endDate") LocalDateTime endDate,
-        @Param("excludeId") String excludeId
-    );
+	@Query("SELECT COUNT(b) > 0 FROM Booking b " + "WHERE b.car.id = :carId "
+			+ "AND b.status IN ('PENDING', 'APPROVED') " + "AND b.id != :excludeId " + "AND b.startDate < :endDate "
+			+ "AND b.endDate > :startDate")
+	boolean existsOverlappingBooking(@Param("carId") String carId, @Param("startDate") LocalDateTime startDate,
+			@Param("endDate") LocalDateTime endDate, @Param("excludeId") String excludeId);
+
 }

@@ -5,9 +5,11 @@ import lombok.Data;
 
 @Data
 public class CarModelRequest {
-    @NotBlank(message = "Model name is required.")
-    private String name;
-    @NotBlank(message = "Brand is required.")
-    private String brandId;
+
+	@NotBlank(message = "Model name is required.")
+	private String name;
+
+	@NotBlank(message = "Brand is required.")
+	private String brandId;
 
 }

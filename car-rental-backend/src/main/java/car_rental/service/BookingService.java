@@ -17,6 +17,7 @@ import car_rental.model.Booking;
 import car_rental.model.Car;
 import car_rental.model.CarVariant;
 import car_rental.model.Customer;
+import car_rental.model.Notification;
 import car_rental.model.Return;
 import car_rental.repository.AdminRepository;
 import car_rental.repository.BookingRepository;
@@ -36,6 +37,7 @@ public class BookingService {
     private final CustomerRepository customerRepository;
     private final AdminRepository adminRepository;
     private final ReturnRepository returnRepository;
+    private final NotificationService notificationService;
     ObjectMapper mapper = new ObjectMapper();
 
     public BookingResponse createBooking(String customerId, BookingRequest request) {
@@ -119,6 +121,24 @@ public class BookingService {
                 .startDate(request.getStartDate()).endDate(request.getEndDate()).totalAmount(totalAmount)
                 .status(Booking.Status.PENDING).createdAt(LocalDateTime.now()).build();
         bookingRepository.save(booking);
+       List<Admin> admins = adminRepository.findAll();
+                admins.forEach(admin ->
+                    notificationService.create(
+                        admin.getId(),
+                        Notification.RecipientType.ADMIN,
+                        "New Booking Request ",
+                        booking.getCustomer().getFullName() +
+                        " booked " +
+                        booking.getCar().getVariant()
+                            .getBrand().getName() + " " +
+                        booking.getCar().getVariant()
+                            .getModel().getName() +
+                        " — " +
+                        booking.getTotalAmount()
+                            .toString() + " MMK",
+                        Notification.NotificationType.BOOKING_CREATED,
+                        booking.getId()
+                    ));
         return mapTBookingResponse(booking);
 
     }

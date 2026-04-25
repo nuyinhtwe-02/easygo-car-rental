@@ -13,18 +13,30 @@ import lombok.NoArgsConstructor;
 @Builder
 public class CustomerManagementResponse {
 
-    private String id;
-    private String fullName;
-    private String email;
-    private String phone;
-    private String address;
-    private String profileImage;
-    private String licenseFrontImage;
-    private String licenseBackImage;
-    private Boolean isActive;
-    private Boolean isVerified;
-    private Integer totalBookings;
-    private Integer totalSpent;
-    private LocalDateTime createdAt;
+	private String id;
+
+	private String fullName;
+
+	private String email;
+
+	private String phone;
+
+	private String address;
+
+	private String profileImage;
+
+	private String licenseFrontImage;
+
+	private String licenseBackImage;
+
+	private Boolean isActive;
+
+	private Boolean isVerified;
+
+	private Integer totalBookings;
+
+	private Integer totalSpent;
+
+	private LocalDateTime createdAt;
 
 }

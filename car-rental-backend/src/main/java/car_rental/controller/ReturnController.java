@@ -23,43 +23,41 @@ import org.springframework.web.bind.annotation.RequestBody;
 @RequiredArgsConstructor
 
 public class ReturnController {
-    private final ReturnService returnService;
 
-    // @PostMapping("/admin/{bookingId}")
-    // public ResponseEntity<ReturnResponse> submitReturn(Authentication authentication,
-    //         @RequestBody ReturnRequest request) {
-    //     // TODO: process POST request
-    //     String customerId = (String) authentication.getDetails();
+	private final ReturnService returnService;
 
-    //     return ResponseEntity.ok(returnService.submitReturn(customerId, request));
-    // } 
-    @PostMapping("/admin/{bookingId}")
-     public ResponseEntity<ReturnResponse> createReturn(
-        @PathVariable String bookingId,
-        @Valid @RequestBody ReturnRequest request,
-        Authentication authentication) {
+	// @PostMapping("/admin/{bookingId}")
+	// public ResponseEntity<ReturnResponse> submitReturn(Authentication authentication,
+	// @RequestBody ReturnRequest request) {
+	// // TODO: process POST request
+	// String customerId = (String) authentication.getDetails();
 
-    String adminId = (String) authentication.getDetails();
-    ReturnResponse response = returnService
-            .createReturn(bookingId, request);
-    return ResponseEntity.ok(response);
-}
+	// return ResponseEntity.ok(returnService.submitReturn(customerId, request));
+	// }
+	@PostMapping("/admin/{bookingId}")
+	public ResponseEntity<ReturnResponse> createReturn(@PathVariable String bookingId,
+			@Valid @RequestBody ReturnRequest request, Authentication authentication) {
 
-    @GetMapping("/customer")
-    public ResponseEntity<List<ReturnResponse>> getMyReturns(Authentication authentication) {
-        String customerId = (String) authentication.getDetails();
-        return ResponseEntity.ok(returnService.getMyReturns(customerId));
-    }
+		String adminId = (String) authentication.getDetails();
+		ReturnResponse response = returnService.createReturn(bookingId, request);
+		return ResponseEntity.ok(response);
+	}
 
-    @GetMapping("/admin")
-    public ResponseEntity<List<ReturnResponse>> getAllReturns() {
-        return ResponseEntity.ok(returnService.getAllReturns());
-    }
+	@GetMapping("/customer")
+	public ResponseEntity<List<ReturnResponse>> getMyReturns(Authentication authentication) {
+		String customerId = (String) authentication.getDetails();
+		return ResponseEntity.ok(returnService.getMyReturns(customerId));
+	}
 
-    @GetMapping("/admin/{id}")
-    public ResponseEntity<ReturnResponse> getReturnByid(@PathVariable String id) {
-        return ResponseEntity.ok(returnService.getReturnById(id));
+	@GetMapping("/admin")
+	public ResponseEntity<List<ReturnResponse>> getAllReturns() {
+		return ResponseEntity.ok(returnService.getAllReturns());
+	}
 
-    }
+	@GetMapping("/admin/{id}")
+	public ResponseEntity<ReturnResponse> getReturnByid(@PathVariable String id) {
+		return ResponseEntity.ok(returnService.getReturnById(id));
+
+	}
 
 }

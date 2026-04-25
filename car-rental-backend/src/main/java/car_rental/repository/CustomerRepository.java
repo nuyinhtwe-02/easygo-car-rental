@@ -10,12 +10,12 @@ import car_rental.model.Customer;
 @Repository
 public interface CustomerRepository extends JpaRepository<Customer, String> {
 
-    Optional<Customer> findByEmail(String email);
+	Optional<Customer> findByEmail(String email);
 
-    boolean existsByEmail(String email);
+	boolean existsByEmail(String email);
 
-    long countByIsVerifiedTrue();
+	long countByIsVerifiedTrue();
 
-    long countByIsActive(Boolean isActive);
+	long countByIsActive(Boolean isActive);
 
 }

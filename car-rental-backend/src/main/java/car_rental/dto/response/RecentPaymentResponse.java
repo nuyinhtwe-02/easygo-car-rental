@@ -13,13 +13,20 @@ import lombok.NoArgsConstructor;
 @Builder
 public class RecentPaymentResponse {
 
-    private String id;
-    private String customerName;
-    private String carInfo;
-    private Integer amount;
-    private String paymentMethod;
-    private String paymentType;
-    private String status;
-    private LocalDateTime paymentDate;
+	private String id;
+
+	private String customerName;
+
+	private String carInfo;
+
+	private Integer amount;
+
+	private String paymentMethod;
+
+	private String paymentType;
+
+	private String status;
+
+	private LocalDateTime paymentDate;
 
 }

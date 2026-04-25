@@ -30,58 +30,59 @@ import org.springframework.web.bind.annotation.PutMapping;
 @RequestMapping("/api/admins")
 @RequiredArgsConstructor
 public class AdminController {
-    private final AdminService adminService;
 
-    @PostMapping("/send-otp")
-    public ResponseEntity<String> sendAdminCreationOtp(@Valid @RequestBody CreateAdminRequest request,
-            Authentication authentication) throws Exception {
+	private final AdminService adminService;
 
-        String createrId = (String) authentication.getDetails();
-        adminService.createAdmin(createrId, request);
-        return ResponseEntity.ok("OTP sent to the email address.");
+	@PostMapping("/send-otp")
+	public ResponseEntity<String> sendAdminCreationOtp(@Valid @RequestBody CreateAdminRequest request,
+			Authentication authentication) throws Exception {
 
-    }
+		String createrId = (String) authentication.getDetails();
+		adminService.createAdmin(createrId, request);
+		return ResponseEntity.ok("OTP sent to the email address.");
 
-    @PostMapping("/verify-and-create")
-    public ResponseEntity<AdminResponse> verifyAndCreateAdmin(@Valid @RequestBody VerifyEmailRequest request)
-            throws Exception {
-        AdminResponse response = adminService.verifyAndCreateAdmin(request);
-        return ResponseEntity.ok(response);
+	}
 
-    }
+	@PostMapping("/verify-and-create")
+	public ResponseEntity<AdminResponse> verifyAndCreateAdmin(@Valid @RequestBody VerifyEmailRequest request)
+			throws Exception {
+		AdminResponse response = adminService.verifyAndCreateAdmin(request);
+		return ResponseEntity.ok(response);
 
-    @GetMapping
-    public ResponseEntity<List<AdminResponse>> getAllAdmins() throws Exception {
-        List<AdminResponse> responses = adminService.getAllAdmins();
-        return ResponseEntity.ok(responses);
-    }
+	}
 
-    @GetMapping("/{id}")
-    public ResponseEntity<AdminResponse> getAdminById(@PathVariable String id) {
-        AdminResponse response = adminService.getAdminById(id);
-        return ResponseEntity.ok(response);
-    }
+	@GetMapping
+	public ResponseEntity<List<AdminResponse>> getAllAdmins() throws Exception {
+		List<AdminResponse> responses = adminService.getAllAdmins();
+		return ResponseEntity.ok(responses);
+	}
 
-    @PutMapping("/{id}/deactivate")
-    public ResponseEntity<AdminResponse> deactivateAdmin(@PathVariable String id) {
-        AdminResponse response = adminService.deactivateAdmin(id);
-        return ResponseEntity.ok(response);
+	@GetMapping("/{id}")
+	public ResponseEntity<AdminResponse> getAdminById(@PathVariable String id) {
+		AdminResponse response = adminService.getAdminById(id);
+		return ResponseEntity.ok(response);
+	}
 
-    }
+	@PutMapping("/{id}/deactivate")
+	public ResponseEntity<AdminResponse> deactivateAdmin(@PathVariable String id) {
+		AdminResponse response = adminService.deactivateAdmin(id);
+		return ResponseEntity.ok(response);
 
-    @PutMapping("/{id}/activate")
-    public ResponseEntity<AdminResponse> activateAdmin(@PathVariable String id) {
-        AdminResponse response = adminService.activateAdmin(id);
-        return ResponseEntity.ok(response);
-    }
+	}
 
-    @PutMapping("/profile")
-    public ResponseEntity<AdminResponse> updateAdminProfile(@RequestPart("data") UpdateAdminProfileRequest request,
-            @RequestPart(value = "profileImage", required = false) MultipartFile profileImage,
-            Authentication authentication) throws IOException {
-        String id = (String) authentication.getDetails();
-        AdminResponse response = adminService.adminUpdateProfile(id, request, profileImage);
-        return ResponseEntity.ok(response);
-    }
+	@PutMapping("/{id}/activate")
+	public ResponseEntity<AdminResponse> activateAdmin(@PathVariable String id) {
+		AdminResponse response = adminService.activateAdmin(id);
+		return ResponseEntity.ok(response);
+	}
+
+	@PutMapping("/profile")
+	public ResponseEntity<AdminResponse> updateAdminProfile(@RequestPart("data") UpdateAdminProfileRequest request,
+			@RequestPart(value = "profileImage", required = false) MultipartFile profileImage,
+			Authentication authentication) throws IOException {
+		String id = (String) authentication.getDetails();
+		AdminResponse response = adminService.adminUpdateProfile(id, request, profileImage);
+		return ResponseEntity.ok(response);
+	}
 
 }

@@ -13,14 +13,23 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class CarResponse {
-    private String id;
-    private String variantId;
-    private String brandName;
-    private String modelName;
-    private String color;
-    private String registrationNumber;
-    private String status;
-    private String createdAt;
-    private Boolean isDeleted;
+
+	private String id;
+
+	private String variantId;
+
+	private String brandName;
+
+	private String modelName;
+
+	private String color;
+
+	private String registrationNumber;
+
+	private String status;
+
+	private String createdAt;
+
+	private Boolean isDeleted;
 
 }

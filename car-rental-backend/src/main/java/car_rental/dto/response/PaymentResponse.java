@@ -14,17 +14,28 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class PaymentResponse {
 
-    private String id;
-    private String bookingId;
-    private String customerName;
-    private String carInfo;
-    private Integer amount;
-    private String paymentScreenshot;
-    private String paymentType;
-    private String status;
-    private String verifiedBy;
-    private LocalDateTime paymentDate;
-    private String paymentMethod;
-    private String referenceNo;
+	private String id;
+
+	private String bookingId;
+
+	private String customerName;
+
+	private String carInfo;
+
+	private Integer amount;
+
+	private String paymentScreenshot;
+
+	private String paymentType;
+
+	private String status;
+
+	private String verifiedBy;
+
+	private LocalDateTime paymentDate;
+
+	private String paymentMethod;
+
+	private String referenceNo;
 
 }

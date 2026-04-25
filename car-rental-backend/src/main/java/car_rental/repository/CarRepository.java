@@ -9,22 +9,23 @@ import car_rental.model.Car;
 
 @Repository
 public interface CarRepository extends JpaRepository<Car, String> {
-    List<Car> findByVariant_Id(String variantId);
 
-    List<Car> findByStatus(Car.Status status);
+	List<Car> findByVariant_Id(String variantId);
 
-    List<Car> findByVariant_IdAndStatus(String variantId, Car.Status status);
+	List<Car> findByStatus(Car.Status status);
 
-    boolean existsByRegistrationNumber(String registrationNumber);
+	List<Car> findByVariant_IdAndStatus(String variantId, Car.Status status);
 
-    List<Car> findByIsDeletedFalse();
+	boolean existsByRegistrationNumber(String registrationNumber);
 
-    List<Car> findByVariant_IdAndIsDeletedFalse(String variantId);
+	List<Car> findByIsDeletedFalse();
 
-    List<Car> findByVariant_IdAndStatusAndIsDeletedFalse(String variantId, Car.Status status);
+	List<Car> findByVariant_IdAndIsDeletedFalse(String variantId);
 
-    long countByStatusAndIsDeletedFalse(Car.Status status);
+	List<Car> findByVariant_IdAndStatusAndIsDeletedFalse(String variantId, Car.Status status);
 
-    long countByIsDeletedFalse();
+	long countByStatusAndIsDeletedFalse(Car.Status status);
+
+	long countByIsDeletedFalse();
 
 }

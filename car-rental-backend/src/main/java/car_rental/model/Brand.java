@@ -17,14 +17,15 @@ import lombok.NoArgsConstructor;
 @Builder
 public class Brand {
 
-    @Id
-    @Column(name = "id")
-    private String id;
+	@Id
+	@Column(name = "id")
+	private String id;
 
-    @Column(nullable = false)
-    private String name;
-    @Column(name = "is_deleted")
-    @Builder.Default
-    private Boolean isDeleted = false;
+	@Column(nullable = false)
+	private String name;
+
+	@Column(name = "is_deleted")
+	@Builder.Default
+	private Boolean isDeleted = false;
 
 }

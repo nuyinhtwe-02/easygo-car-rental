@@ -14,18 +14,30 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class ReturnResponse {
 
-    private String id;
-    private String bookingId;
-    private String customerName;
-    private String registrationNumber;
-    private String carInfo;
-    private LocalDateTime expectedReturn;
-    private LocalDateTime actualReturn;
-    private Boolean isLate;
-    private Integer lateHours;
-    private Integer lateDays;
-    private Integer lateFee;
-    private String conditionNote;
-    private LocalDateTime createdAt;
+	private String id;
+
+	private String bookingId;
+
+	private String customerName;
+
+	private String registrationNumber;
+
+	private String carInfo;
+
+	private LocalDateTime expectedReturn;
+
+	private LocalDateTime actualReturn;
+
+	private Boolean isLate;
+
+	private Integer lateHours;
+
+	private Integer lateDays;
+
+	private Integer lateFee;
+
+	private String conditionNote;
+
+	private LocalDateTime createdAt;
 
 }

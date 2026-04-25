@@ -22,30 +22,34 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @Builder
 public class Car {
-    @Id
-    private String id;
 
-    @ManyToOne
-    @JoinColumn(name = "variant_id", nullable = false)
-    private CarVariant variant;
+	@Id
+	private String id;
 
-    @Column(name = "registration_number", nullable = false)
-    private String registrationNumber;
+	@ManyToOne
+	@JoinColumn(name = "variant_id", nullable = false)
+	private CarVariant variant;
 
-    @Enumerated(EnumType.STRING)
-    @Builder.Default
-    private Status status = Status.AVAILABLE;
-    @Column(name = "created_at")
+	@Column(name = "registration_number", nullable = false)
+	private String registrationNumber;
 
-    @Builder.Default
-    private LocalDateTime createdAt = LocalDateTime.now();
+	@Enumerated(EnumType.STRING)
+	@Builder.Default
+	private Status status = Status.AVAILABLE;
 
-    public enum Status {
-        AVAILABLE, RENTED, MAINTENANCE
-    }
+	@Column(name = "created_at")
 
-    @Column(name = "is_deleted")
-    @Builder.Default
-    private Boolean isDeleted = false;
+	@Builder.Default
+	private LocalDateTime createdAt = LocalDateTime.now();
+
+	public enum Status {
+
+		AVAILABLE, RENTED, MAINTENANCE
+
+	}
+
+	@Column(name = "is_deleted")
+	@Builder.Default
+	private Boolean isDeleted = false;
 
 }

@@ -20,21 +20,21 @@ import org.springframework.web.bind.annotation.RequestParam;
 @RequiredArgsConstructor
 public class CustomerManagementController {
 
-    private final CustomerManagementService customerManagementService;
+	private final CustomerManagementService customerManagementService;
 
-    @GetMapping
-    public ResponseEntity<List<CustomerManagementResponse>> getAllCustomers() {
-        return ResponseEntity.ok(customerManagementService.getAllCustomers());
-    }
+	@GetMapping
+	public ResponseEntity<List<CustomerManagementResponse>> getAllCustomers() {
+		return ResponseEntity.ok(customerManagementService.getAllCustomers());
+	}
 
-    @GetMapping("/{id}")
-    public ResponseEntity<CustomerManagementResponse> getCustomerById(@PathVariable String id) {
-        return ResponseEntity.ok(customerManagementService.getCustomerById(id));
-    }
+	@GetMapping("/{id}")
+	public ResponseEntity<CustomerManagementResponse> getCustomerById(@PathVariable String id) {
+		return ResponseEntity.ok(customerManagementService.getCustomerById(id));
+	}
 
-    @PatchMapping("/{id}/toggle-active")
-    public ResponseEntity<CustomerManagementResponse> toggleActive(@PathVariable String id) {
-        return ResponseEntity.ok(customerManagementService.toggleActive(id));
-    }
+	@PatchMapping("/{id}/toggle-active")
+	public ResponseEntity<CustomerManagementResponse> toggleActive(@PathVariable String id) {
+		return ResponseEntity.ok(customerManagementService.toggleActive(id));
+	}
 
 }

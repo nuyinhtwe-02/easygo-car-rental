@@ -19,18 +19,18 @@ import lombok.NoArgsConstructor;
 @Builder
 public class AdminSecurityQuestion {
 
-    @Id
-    @Column(name = "id")
-    private String id;
+	@Id
+	@Column(name = "id")
+	private String id;
 
-    @ManyToOne
-    @JoinColumn(name = "admin_id", nullable = false)
-    private Admin admin;
+	@ManyToOne
+	@JoinColumn(name = "admin_id", nullable = false)
+	private Admin admin;
 
-    @Column(nullable = false)
-    private String question;
+	@Column(nullable = false)
+	private String question;
 
-    @Column(nullable = false)
-    private String answer;
+	@Column(nullable = false)
+	private String answer;
 
 }

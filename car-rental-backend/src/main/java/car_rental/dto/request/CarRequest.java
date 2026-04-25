@@ -8,10 +8,13 @@ import lombok.Data;
 @Data
 
 public class CarRequest {
-    @NotBlank(message = "Vriant is required")
-    private String variantId;
-    @NotBlank(message = "Registration number is required")
-    private String registrationNumber;
-    private String status = "AVAILABLE";
+
+	@NotBlank(message = "Vriant is required")
+	private String variantId;
+
+	@NotBlank(message = "Registration number is required")
+	private String registrationNumber;
+
+	private String status = "AVAILABLE";
 
 }

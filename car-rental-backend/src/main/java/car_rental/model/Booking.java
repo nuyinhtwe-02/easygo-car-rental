@@ -22,50 +22,56 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @Builder
 public class Booking {
-    @Id
-    private String id;
 
-    @ManyToOne
-    @JoinColumn(name = "customer_id", nullable = false)
-    private Customer customer;
+	@Id
+	private String id;
 
-    @ManyToOne
-    @JoinColumn(name = "car_id", nullable = false)
-    private Car car;
+	@ManyToOne
+	@JoinColumn(name = "customer_id", nullable = false)
+	private Customer customer;
 
-    @Column(name = "start_date", nullable = false)
-    private LocalDateTime startDate;
+	@ManyToOne
+	@JoinColumn(name = "car_id", nullable = false)
+	private Car car;
 
-    @Column(name = "end_date", nullable = false)
-    private LocalDateTime endDate;
+	@Column(name = "start_date", nullable = false)
+	private LocalDateTime startDate;
 
-    @Column(name = "total_amount")
-    private Integer totalAmount;
+	@Column(name = "end_date", nullable = false)
+	private LocalDateTime endDate;
 
-    @Enumerated(EnumType.STRING)
-    @Builder.Default
-    private Status status = Status.PENDING;
+	@Column(name = "total_amount")
+	private Integer totalAmount;
 
-    @Enumerated(EnumType.STRING)
-    @Builder.Default
-    private RentalType rentalType = RentalType.HOURLY;
+	@Enumerated(EnumType.STRING)
+	@Builder.Default
+	private Status status = Status.PENDING;
 
-    @Column(name = "admin_note")
-    private String adminNote;
+	@Enumerated(EnumType.STRING)
+	@Builder.Default
+	private RentalType rentalType = RentalType.HOURLY;
 
-    @ManyToOne
-    @JoinColumn(name = "approved_by")
-    private Admin approvedBy;
+	@Column(name = "admin_note")
+	private String adminNote;
 
-    @Column(name = "created_at")
-    @Builder.Default
-    private LocalDateTime createdAt = LocalDateTime.now();
+	@ManyToOne
+	@JoinColumn(name = "approved_by")
+	private Admin approvedBy;
 
-    public enum Status {
-        PENDING, APPROVED, REJECTED, COMPLETED, CANCELLED
-    }
+	@Column(name = "created_at")
+	@Builder.Default
+	private LocalDateTime createdAt = LocalDateTime.now();
 
-    public enum RentalType {
-        DAILY, HOURLY
-    }
+	public enum Status {
+
+		PENDING, APPROVED, REJECTED, COMPLETED, CANCELLED
+
+	}
+
+	public enum RentalType {
+
+		DAILY, HOURLY
+
+	}
+
 }

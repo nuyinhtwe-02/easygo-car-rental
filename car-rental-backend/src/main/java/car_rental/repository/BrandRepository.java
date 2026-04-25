@@ -10,10 +10,10 @@ import car_rental.model.Brand;
 @Repository
 public interface BrandRepository extends JpaRepository<Brand, String> {
 
-  boolean existsByName(String name);
+	boolean existsByName(String name);
 
-  List<Brand> findByIsDeletedFalse();
+	List<Brand> findByIsDeletedFalse();
 
-  boolean existsByNameAndIsDeletedFalse(String name);
+	boolean existsByNameAndIsDeletedFalse(String name);
 
 }

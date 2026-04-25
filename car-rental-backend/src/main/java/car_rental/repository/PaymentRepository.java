@@ -12,24 +12,22 @@ import java.util.Optional;
 @Repository
 public interface PaymentRepository extends JpaRepository<Payment, String> {
 
-    Optinal<Payment> findByBooking_Id(String bookindId);
+	Optinal<Payment> findByBooking_Id(String bookindId);
 
-    List<Payment> findByStatus(Payment.Status status);
+	List<Payment> findByStatus(Payment.Status status);
 
-    List<Payment> findByPaymentType(Payment.PaymentType paymentType);
+	List<Payment> findByPaymentType(Payment.PaymentType paymentType);
 
-    List<Payment> findByPaymentDateBetween(LocalDateTime from, LocalDateTime to);
+	List<Payment> findByPaymentDateBetween(LocalDateTime from, LocalDateTime to);
 
-    Optional<Payment> findByBooking_IdAndPaymentType(String bookingId, Payment.PaymentType paymentType);
+	Optional<Payment> findByBooking_IdAndPaymentType(String bookingId, Payment.PaymentType paymentType);
 
-    List<Payment> findByBooking_Customer_Id(String customerId);
+	List<Payment> findByBooking_Customer_Id(String customerId);
 
-    boolean existsByBooking_Id(String bookingId);
+	boolean existsByBooking_Id(String bookingId);
 
-    long countByStatus(Payment.Status status);
+	long countByStatus(Payment.Status status);
 
-    List<Payment> findTop5ByOrderByPaymentDateDesc();
-    
-    
+	List<Payment> findTop5ByOrderByPaymentDateDesc();
 
 }

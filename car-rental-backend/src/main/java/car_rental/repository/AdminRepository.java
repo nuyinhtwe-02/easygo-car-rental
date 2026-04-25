@@ -8,12 +8,14 @@ import org.springframework.stereotype.Repository;
 import car_rental.model.Admin;
 
 @Repository
-public interface AdminRepository extends JpaRepository<Admin,String>
+public interface AdminRepository extends JpaRepository<Admin, String>
 
-{ 
-    Optional<Admin> findByEmail(String emails);
-    boolean existsByEmail(String email);
-    long countByRole(Admin.Role role);
+{
 
-    
+	Optional<Admin> findByEmail(String emails);
+
+	boolean existsByEmail(String email);
+
+	long countByRole(Admin.Role role);
+
 }

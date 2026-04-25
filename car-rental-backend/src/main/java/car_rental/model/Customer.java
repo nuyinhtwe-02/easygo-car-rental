@@ -23,41 +23,42 @@ import lombok.NoArgsConstructor;
 @Builder
 public class Customer {
 
-    @Id
-    @Column(name = "id")
-    private String id;
+	@Id
+	@Column(name = "id")
+	private String id;
 
-    @Column(name = "full_name", nullable = false)
-    private String fullName;
+	@Column(name = "full_name", nullable = false)
+	private String fullName;
 
-    @Column(nullable = false, unique = true)
-    private String email;
+	@Column(nullable = false, unique = true)
+	private String email;
 
-    @Column(nullable = false)
-    private String password;
+	@Column(nullable = false)
+	private String password;
 
-    private String phone;
+	private String phone;
 
-    @Column(name = "profile_image")
-    private String profileImage;
-    private String address;
+	@Column(name = "profile_image")
+	private String profileImage;
 
-    @Column(name = "license_front_image")
-    private String licenseFrontImage;
+	private String address;
 
-    @Column(name = "license_back_image")
-    private String licenseBackImage;
+	@Column(name = "license_front_image")
+	private String licenseFrontImage;
 
-    @Column(name = "is_active")
-    @Builder.Default
-    private Boolean isActive = true;
+	@Column(name = "license_back_image")
+	private String licenseBackImage;
 
-    @Column(name = "created_at")
-    @Builder.Default
-    private LocalDateTime createdAt = LocalDateTime.now();
+	@Column(name = "is_active")
+	@Builder.Default
+	private Boolean isActive = true;
 
-    @Column(name = "is_verified")
-    @Builder.Default
-    private Boolean isVerified = false;
+	@Column(name = "created_at")
+	@Builder.Default
+	private LocalDateTime createdAt = LocalDateTime.now();
+
+	@Column(name = "is_verified")
+	@Builder.Default
+	private Boolean isVerified = false;
 
 }

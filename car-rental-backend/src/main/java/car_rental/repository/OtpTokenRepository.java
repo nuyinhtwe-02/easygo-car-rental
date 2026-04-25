@@ -7,12 +7,11 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.Optional;
 
 @Repository
-public interface OtpTokenRepository
-        extends JpaRepository<OtpToken, Integer> {
+public interface OtpTokenRepository extends JpaRepository<OtpToken, Integer> {
 
-    Optional<OtpToken> findByEmailAndOtpAndIsUsedFalse(
-            String email, String otp);
+	Optional<OtpToken> findByEmailAndOtpAndIsUsedFalse(String email, String otp);
 
-    @Transactional
-    void deleteByEmail(String email);
+	@Transactional
+	void deleteByEmail(String email);
+
 }

@@ -10,8 +10,11 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class BrandResponse {
-    private String id;
-    private String name;
-    private Boolean isDeleted;
+
+	private String id;
+
+	private String name;
+
+	private Boolean isDeleted;
 
 }

@@ -13,11 +13,16 @@ import lombok.NoArgsConstructor;
 @Builder
 public class RecentBookingResponse {
 
-    private String id;
-    private String customerName;
-    private String carInfo;
-    private Integer totalAmount;
-    private String status;
-    private LocalDateTime createdAt;
+	private String id;
+
+	private String customerName;
+
+	private String carInfo;
+
+	private Integer totalAmount;
+
+	private String status;
+
+	private LocalDateTime createdAt;
 
 }

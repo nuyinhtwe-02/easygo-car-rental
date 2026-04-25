@@ -19,17 +19,19 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @Builder
 public class CarModel {
-    @Id
-    private String id;
 
-    @ManyToOne
-    @JoinColumn(name = "brand_id", nullable = false)
-    private Brand brand;
+	@Id
+	private String id;
 
-    @Column(nullable = false)
-    private String name;
-    @Column(name = "is_deleted")
-    @Builder.Default
-    private Boolean isDeleted = false;
+	@ManyToOne
+	@JoinColumn(name = "brand_id", nullable = false)
+	private Brand brand;
+
+	@Column(nullable = false)
+	private String name;
+
+	@Column(name = "is_deleted")
+	@Builder.Default
+	private Boolean isDeleted = false;
 
 }

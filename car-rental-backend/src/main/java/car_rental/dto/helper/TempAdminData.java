@@ -11,9 +11,12 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class TempAdminData {
 
-    private String fullName;
-    private String email;
-    private String phone;
-    private String creatorId;
+	private String fullName;
+
+	private String email;
+
+	private String phone;
+
+	private String creatorId;
 
 }

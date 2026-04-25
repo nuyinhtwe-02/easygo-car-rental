@@ -22,40 +22,40 @@ import org.springframework.web.bind.annotation.GetMapping;
 @RequiredArgsConstructor
 public class BrandController {
 
-    private final BrandService brandService;
+	private final BrandService brandService;
 
-    @PostMapping
-    public ResponseEntity<BrandResponse> createBrand(@RequestBody BrandRequest Request) {
+	@PostMapping
+	public ResponseEntity<BrandResponse> createBrand(@RequestBody BrandRequest Request) {
 
-        BrandResponse response = brandService.createBrand(Request);
-        return ResponseEntity.ok(response);
+		BrandResponse response = brandService.createBrand(Request);
+		return ResponseEntity.ok(response);
 
-    }
+	}
 
-    @PutMapping("/{id}")
-    public ResponseEntity<BrandResponse> updateBrand(@PathVariable String id, @RequestBody BrandRequest request) {
-        // TODO: process PUT request
-        BrandResponse response = brandService.updateBrand(id, request);
-        return ResponseEntity.ok(response);
-    }
+	@PutMapping("/{id}")
+	public ResponseEntity<BrandResponse> updateBrand(@PathVariable String id, @RequestBody BrandRequest request) {
+		// TODO: process PUT request
+		BrandResponse response = brandService.updateBrand(id, request);
+		return ResponseEntity.ok(response);
+	}
 
-    @GetMapping
-    public ResponseEntity<List<BrandResponse>> getAllBrands() {
-        List<BrandResponse> responses = brandService.getAllBrands();
-        return ResponseEntity.ok(responses);
-    }
+	@GetMapping
+	public ResponseEntity<List<BrandResponse>> getAllBrands() {
+		List<BrandResponse> responses = brandService.getAllBrands();
+		return ResponseEntity.ok(responses);
+	}
 
-    @GetMapping("/{id}")
-    public ResponseEntity<BrandResponse> getBrandById(@PathVariable String id) {
-        BrandResponse response = brandService.getBrandById(id);
-        return ResponseEntity.ok(response);
-    }
+	@GetMapping("/{id}")
+	public ResponseEntity<BrandResponse> getBrandById(@PathVariable String id) {
+		BrandResponse response = brandService.getBrandById(id);
+		return ResponseEntity.ok(response);
+	}
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<String> toggleActive(@PathVariable String id) {
-        BrandResponse response = brandService.toggleActive(id);
-        return ResponseEntity
-                .ok("Brand " + (response.getIsDeleted() ? "deactivated " : " activated" + "successfully."));
-    }
+	@DeleteMapping("/{id}")
+	public ResponseEntity<String> toggleActive(@PathVariable String id) {
+		BrandResponse response = brandService.toggleActive(id);
+		return ResponseEntity
+			.ok("Brand " + (response.getIsDeleted() ? "deactivated " : " activated" + "successfully."));
+	}
 
 }

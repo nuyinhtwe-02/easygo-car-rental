@@ -22,53 +22,59 @@ import lombok.NoArgsConstructor;
 @Builder
 public class Payment {
 
-    @Id
-    private String id;
+	@Id
+	private String id;
 
-    @ManyToOne
-    @JoinColumn(name = "booking_id", nullable = false)
-    private Booking booking;
+	@ManyToOne
+	@JoinColumn(name = "booking_id", nullable = false)
+	private Booking booking;
 
-    @Enumerated(EnumType.STRING)
-    @Column(name = "payment_type")
-    @Builder.Default
-    private PaymentType paymentType = PaymentType.BOOKING;
+	@Enumerated(EnumType.STRING)
+	@Column(name = "payment_type")
+	@Builder.Default
+	private PaymentType paymentType = PaymentType.BOOKING;
 
-    @Column(nullable = false)
-    private Integer amount;
+	@Column(nullable = false)
+	private Integer amount;
 
-    @Enumerated(EnumType.STRING)
-    @Column(name = "payment_method", nullable = true)
-    private PaymentMethod paymentMethod;
+	@Enumerated(EnumType.STRING)
+	@Column(name = "payment_method", nullable = true)
+	private PaymentMethod paymentMethod;
 
-    @Column(name = "reference_no")
-    private String referenceNo;
+	@Column(name = "reference_no")
+	private String referenceNo;
 
-    @Column(name = "payment_screenshot")
-    private String paymentScreenshot;
+	@Column(name = "payment_screenshot")
+	private String paymentScreenshot;
 
-    @Enumerated(EnumType.STRING)
-    @Builder.Default
-    private Status status = Status.PENDING;
+	@Enumerated(EnumType.STRING)
+	@Builder.Default
+	private Status status = Status.PENDING;
 
-    @ManyToOne
-    @JoinColumn(name = "verified_by")
-    private Admin verifiedBy;
+	@ManyToOne
+	@JoinColumn(name = "verified_by")
+	private Admin verifiedBy;
 
-    @Column(name = "payment_date")
-    @Builder.Default
-    private LocalDateTime paymentDate = LocalDateTime.now();
+	@Column(name = "payment_date")
+	@Builder.Default
+	private LocalDateTime paymentDate = LocalDateTime.now();
 
-    public enum PaymentType {
-        BOOKING, LATE_FEE
-    }
+	public enum PaymentType {
 
-    public enum PaymentMethod {
-        KBZPAY, AYAPAY, CASH
-    }
+		BOOKING, LATE_FEE
 
-    public enum Status {
-        PENDING, PAID, FAILED
-    }
+	}
+
+	public enum PaymentMethod {
+
+		KBZPAY, AYAPAY, CASH
+
+	}
+
+	public enum Status {
+
+		PENDING, PAID, FAILED
+
+	}
 
 }

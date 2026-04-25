@@ -14,22 +14,23 @@ import lombok.NoArgsConstructor;
 @Entity
 @Table(name = "customer_security_questions")
 @Data
-@NoArgsConstructor 
-@AllArgsConstructor 
+@NoArgsConstructor
+@AllArgsConstructor
 @Builder
 public class CustomerSecurityQuestion {
 
-    @Id
-    @Column(name = "id")
-    private String id;                
+	@Id
+	@Column(name = "id")
+	private String id;
 
-    @ManyToOne
-    @JoinColumn(name = "customer_id", nullable = false)
-    private Customer customer;
+	@ManyToOne
+	@JoinColumn(name = "customer_id", nullable = false)
+	private Customer customer;
 
-    @Column(nullable = false)
-    private String question;
+	@Column(nullable = false)
+	private String question;
 
-    @Column(nullable = false)
-    private String answer;
+	@Column(nullable = false)
+	private String answer;
+
 }

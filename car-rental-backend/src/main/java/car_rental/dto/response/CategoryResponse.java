@@ -11,8 +11,10 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class CategoryResponse {
 
-    private String id;
-    private String name;
-    private Boolean isDeleted;
+	private String id;
+
+	private String name;
+
+	private Boolean isDeleted;
 
 }

@@ -25,46 +25,44 @@ import org.springframework.web.bind.annotation.PutMapping;
 @RequiredArgsConstructor
 public class CarController {
 
-    private final CarService carService;
+	private final CarService carService;
 
-    @PostMapping
-    public ResponseEntity<CarResponse> createCar(@RequestBody CarRequest request) {
-        // TODO: process POST request
+	@PostMapping
+	public ResponseEntity<CarResponse> createCar(@RequestBody CarRequest request) {
+		// TODO: process POST request
 
-        return ResponseEntity.ok(carService.createCar(request));
-    }
+		return ResponseEntity.ok(carService.createCar(request));
+	}
 
-    @GetMapping
-    public ResponseEntity<List<CarResponse>> getAllCars() {
-        return ResponseEntity.ok(carService.getAllCars());
-    }
+	@GetMapping
+	public ResponseEntity<List<CarResponse>> getAllCars() {
+		return ResponseEntity.ok(carService.getAllCars());
+	}
 
-    @GetMapping("/variant/{variantId}")
-    public ResponseEntity<List<CarResponse>> getCarByVariantId(@PathVariable String variantId) {
-        return ResponseEntity.ok(carService.getCarsByVariant(variantId));
-    }
+	@GetMapping("/variant/{variantId}")
+	public ResponseEntity<List<CarResponse>> getCarByVariantId(@PathVariable String variantId) {
+		return ResponseEntity.ok(carService.getCarsByVariant(variantId));
+	}
 
-    @GetMapping("/{id}")
-    public ResponseEntity<CarResponse> getCarById(@PathVariable String id) {
-        return ResponseEntity.ok(carService.getCarById(id));
-    }
+	@GetMapping("/{id}")
+	public ResponseEntity<CarResponse> getCarById(@PathVariable String id) {
+		return ResponseEntity.ok(carService.getCarById(id));
+	}
 
-    @PutMapping("/{id}")
-    public ResponseEntity<CarResponse> updateCar(@PathVariable String id, @RequestBody CarRequest request) {
-        return ResponseEntity.ok(carService.updateCar(id, request));
-    }
+	@PutMapping("/{id}")
+	public ResponseEntity<CarResponse> updateCar(@PathVariable String id, @RequestBody CarRequest request) {
+		return ResponseEntity.ok(carService.updateCar(id, request));
+	}
 
-    @PatchMapping("/{id}/status")
-    public ResponseEntity<CarResponse> updateCarStatus(
-            @PathVariable String id,
-            @RequestParam String status) {
-        return ResponseEntity.ok(carService.updateCarStatus(id, status));
-    }
+	@PatchMapping("/{id}/status")
+	public ResponseEntity<CarResponse> updateCarStatus(@PathVariable String id, @RequestParam String status) {
+		return ResponseEntity.ok(carService.updateCarStatus(id, status));
+	}
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<String> toggleActive(@PathVariable String id) {
-        CarResponse response = carService.toggleActive(id);
-        return ResponseEntity.ok("Car " + (response.getIsDeleted() ? "deactivated " : "activated ") + "successfully.");
-    }
+	@DeleteMapping("/{id}")
+	public ResponseEntity<String> toggleActive(@PathVariable String id) {
+		CarResponse response = carService.toggleActive(id);
+		return ResponseEntity.ok("Car " + (response.getIsDeleted() ? "deactivated " : "activated ") + "successfully.");
+	}
 
 }

@@ -10,10 +10,10 @@ import car_rental.model.Category;
 @Repository
 public interface CategoryRepository extends JpaRepository<Category, String> {
 
-    boolean existsByName(String name);
+	boolean existsByName(String name);
 
-    List<Category> findByIsDeletedFalse();
+	List<Category> findByIsDeletedFalse();
 
-    boolean existsByNameAndIsDeletedFalse(String name);
+	boolean existsByNameAndIsDeletedFalse(String name);
 
 }

@@ -20,21 +20,21 @@ import org.springframework.web.bind.annotation.RequestParam;
 @RequiredArgsConstructor
 public class DashboardController {
 
-    private final DashboardService dashboardService;
+	private final DashboardService dashboardService;
 
-    @GetMapping("/stats")
-    public ResponseEntity<DashboardStatsResponse> getStats() {
-        return ResponseEntity.ok(dashboardService.getstats());
-    }
+	@GetMapping("/stats")
+	public ResponseEntity<DashboardStatsResponse> getStats() {
+		return ResponseEntity.ok(dashboardService.getstats());
+	}
 
-    @GetMapping("/recent-bookings")
-    public ResponseEntity<List<RecentBookingResponse>> getRecentBookings() {
-        return ResponseEntity.ok(dashboardService.getRecentBookings());
-    }
+	@GetMapping("/recent-bookings")
+	public ResponseEntity<List<RecentBookingResponse>> getRecentBookings() {
+		return ResponseEntity.ok(dashboardService.getRecentBookings());
+	}
 
-    @GetMapping("/recent-payments")
-    public ResponseEntity<List<RecentPaymentResponse>> getRecentPayments() {
-        return ResponseEntity.ok(dashboardService.getRecentPayments());
-    }
+	@GetMapping("/recent-payments")
+	public ResponseEntity<List<RecentPaymentResponse>> getRecentPayments() {
+		return ResponseEntity.ok(dashboardService.getRecentPayments());
+	}
 
 }

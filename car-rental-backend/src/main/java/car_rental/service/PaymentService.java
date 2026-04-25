@@ -28,191 +28,178 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class PaymentService {
 
-    private final PaymentRepository paymentRepository;
-    private final BookingRepository bookingRepository;
-    private final AdminRepository adminRepository;
-    private final FileStorageService fileStorageService;
-    private final CarRepository carRepository;
+	private final PaymentRepository paymentRepository;
 
-   public PaymentResponse submitPayment(
-        String customerId,
-        PaymentRequest request,
-        MultipartFile screenshot) throws Exception {
+	private final BookingRepository bookingRepository;
 
-    Booking booking = bookingRepository
-            .findById(request.getBookingId())
-            .orElseThrow(() -> new RuntimeException(
-                    "Booking not found"));
+	private final AdminRepository adminRepository;
 
-    if (!booking.getCustomer().getId()
-            .equals(customerId)) {
-        throw new RuntimeException("Access denied");
-    }
+	private final FileStorageService fileStorageService;
 
-    if (booking.getStatus() != Booking.Status.APPROVED) {
-        throw new RuntimeException(
-            "Booking must be approved before payment");
-    }
+	private final CarRepository carRepository;
 
-    Optional<Payment> existingPayment = paymentRepository
-            .findByBooking_IdAndPaymentType(
-                    request.getBookingId(),
-                    Payment.PaymentType.BOOKING);
+	public PaymentResponse submitPayment(String customerId, PaymentRequest request, MultipartFile screenshot)
+			throws Exception {
 
-    if (existingPayment.isPresent()) {
-        Payment.Status status =
-                existingPayment.get().getStatus();
+		Booking booking = bookingRepository.findById(request.getBookingId())
+			.orElseThrow(() -> new RuntimeException("Booking not found"));
 
-        if (status == Payment.Status.PENDING) {
-            throw new RuntimeException(
-                "Payment already submitted. " +
-                "Waiting for admin verification.");
-        }
-        if (status == Payment.Status.PAID) {
-            throw new RuntimeException(
-                "Payment already verified " +
-                "for this booking.");
-        }
-    }
+		if (!booking.getCustomer().getId().equals(customerId)) {
+			throw new RuntimeException("Access denied");
+		}
 
-    if (!request.getPaymentMethod().equals("CASH")) {
-        if (request.getReferenceNo() == null
-                || request.getReferenceNo().isEmpty()) {
-            throw new RuntimeException(
-                "Reference number required " +
-                "for KBZPay/AYAPay");
-        }
-        if (screenshot == null
-                || screenshot.isEmpty()) {
-            throw new RuntimeException(
-                "Screenshot required " +
-                "for KBZPay/AYAPay");
-        }
-    }
+		if (booking.getStatus() != Booking.Status.APPROVED) {
+			throw new RuntimeException("Booking must be approved before payment");
+		}
 
-    String screenshotPath = null;
-    if (screenshot != null && !screenshot.isEmpty()) {
-        screenshotPath = fileStorageService.saveFileWithId(
-                screenshot, "payments",
-                request.getBookingId());
-    }
+		Optional<Payment> existingPayment = paymentRepository.findByBooking_IdAndPaymentType(request.getBookingId(),
+				Payment.PaymentType.BOOKING);
 
-  
-    if (existingPayment.isPresent()) {
+		if (existingPayment.isPresent()) {
+			Payment.Status status = existingPayment.get().getStatus();
 
-        Payment payment = existingPayment.get();
+			if (status == Payment.Status.PENDING) {
+				throw new RuntimeException("Payment already submitted. " + "Waiting for admin verification.");
+			}
+			if (status == Payment.Status.PAID) {
+				throw new RuntimeException("Payment already verified " + "for this booking.");
+			}
+		}
 
-        payment.setPaymentMethod(
-                Payment.PaymentMethod.valueOf(
-                        request.getPaymentMethod()));
-        payment.setReferenceNo(request.getReferenceNo());
-        payment.setPaymentScreenshot(screenshotPath);
-        payment.setStatus(Payment.Status.PENDING);
-        payment.setPaymentDate(LocalDateTime.now());
+		if (!request.getPaymentMethod().equals("CASH")) {
+			if (request.getReferenceNo() == null || request.getReferenceNo().isEmpty()) {
+				throw new RuntimeException("Reference number required " + "for KBZPay/AYAPay");
+			}
+			if (screenshot == null || screenshot.isEmpty()) {
+				throw new RuntimeException("Screenshot required " + "for KBZPay/AYAPay");
+			}
+		}
 
-        paymentRepository.save(payment);
-        return maptToPaymentResponse(payment);
-    }
+		String screenshotPath = null;
+		if (screenshot != null && !screenshot.isEmpty()) {
+			screenshotPath = fileStorageService.saveFileWithId(screenshot, "payments", request.getBookingId());
+		}
 
-    String paymentId = IdGenerator.withDate(
-            "PAY", paymentRepository.count());
+		if (existingPayment.isPresent()) {
 
-    Payment payment = Payment.builder()
-            .id(paymentId)
-            .booking(booking)
-            .amount(booking.getTotalAmount())
-            .paymentMethod(Payment.PaymentMethod.valueOf(
-                    request.getPaymentMethod()))
-            .referenceNo(request.getReferenceNo())
-            .paymentScreenshot(screenshotPath)
-            .paymentType(Payment.PaymentType.BOOKING)
-            .status(Payment.Status.PENDING)
-            .paymentDate(LocalDateTime.now())
-            .build();
+			Payment payment = existingPayment.get();
 
-    paymentRepository.save(payment);
-    return maptToPaymentResponse(payment);
-}
-    private PaymentResponse maptToPaymentResponse(Payment payment) {
-        return PaymentResponse.builder().id(payment.getId()).bookingId(payment.getBooking().getId())
-                .customerName(payment.getBooking().getCustomer().getFullName())
-                .carInfo(payment.getBooking().getCar().getVariant().getBrand().getName() + ","
-                        + payment.getBooking().getCar().getVariant().getModel().getName() + "'"
-                        + payment.getBooking().getCar().getVariant().getColor())
-                .amount(payment.getAmount())
-                .paymentMethod(payment.getPaymentMethod() != null ? payment.getPaymentMethod().name() : null)
-                .referenceNo(payment.getReferenceNo()).paymentScreenshot(payment.getPaymentScreenshot())
-                .paymentType(payment.getPaymentType().name()).status(payment.getStatus().name())
-                .verifiedBy(payment.getVerifiedBy() != null ? payment.getVerifiedBy().getFullName() : null)
-                .paymentDate(payment.getPaymentDate()).build();
-    }
+			payment.setPaymentMethod(Payment.PaymentMethod.valueOf(request.getPaymentMethod()));
+			payment.setReferenceNo(request.getReferenceNo());
+			payment.setPaymentScreenshot(screenshotPath);
+			payment.setStatus(Payment.Status.PENDING);
+			payment.setPaymentDate(LocalDateTime.now());
 
-    public List<PaymentResponse> getMyPayments(String customerId) {
-        return paymentRepository.findByBooking_Customer_Id(customerId).stream().map(this::maptToPaymentResponse)
-                .collect(Collectors.toList());
-    }
+			paymentRepository.save(payment);
+			return maptToPaymentResponse(payment);
+		}
 
-    public PaymentResponse getMyPaymentId(String customerId, String paymentId) {
-        Payment payment = paymentRepository.findById(paymentId)
-                .orElseThrow(() -> new RuntimeException("Payment not found."));
-        if (!payment.getBooking().getCustomer().getId().equals(customerId)) {
-            throw new RuntimeException("Access denied.");
-        }
+		String paymentId = IdGenerator.withDate("PAY", paymentRepository.count());
 
-        return maptToPaymentResponse(payment);
-    }
+		Payment payment = Payment.builder()
+			.id(paymentId)
+			.booking(booking)
+			.amount(booking.getTotalAmount())
+			.paymentMethod(Payment.PaymentMethod.valueOf(request.getPaymentMethod()))
+			.referenceNo(request.getReferenceNo())
+			.paymentScreenshot(screenshotPath)
+			.paymentType(Payment.PaymentType.BOOKING)
+			.status(Payment.Status.PENDING)
+			.paymentDate(LocalDateTime.now())
+			.build();
 
-    public List<PaymentResponse> getAllPayments(String status) {
-        List<Payment> payments;
-        if (status == null) {
-            payments = paymentRepository.findAll();
+		paymentRepository.save(payment);
+		return maptToPaymentResponse(payment);
+	}
 
-        } else {
-            payments = paymentRepository.findByStatus(Payment.Status.valueOf(status));
+	private PaymentResponse maptToPaymentResponse(Payment payment) {
+		return PaymentResponse.builder()
+			.id(payment.getId())
+			.bookingId(payment.getBooking().getId())
+			.customerName(payment.getBooking().getCustomer().getFullName())
+			.carInfo(payment.getBooking().getCar().getVariant().getBrand().getName() + ","
+					+ payment.getBooking().getCar().getVariant().getModel().getName() + "'"
+					+ payment.getBooking().getCar().getVariant().getColor())
+			.amount(payment.getAmount())
+			.paymentMethod(payment.getPaymentMethod() != null ? payment.getPaymentMethod().name() : null)
+			.referenceNo(payment.getReferenceNo())
+			.paymentScreenshot(payment.getPaymentScreenshot())
+			.paymentType(payment.getPaymentType().name())
+			.status(payment.getStatus().name())
+			.verifiedBy(payment.getVerifiedBy() != null ? payment.getVerifiedBy().getFullName() : null)
+			.paymentDate(payment.getPaymentDate())
+			.build();
+	}
 
-        }
-        return payments.stream().map(this::maptToPaymentResponse).collect(Collectors.toList());
-    }
+	public List<PaymentResponse> getMyPayments(String customerId) {
+		return paymentRepository.findByBooking_Customer_Id(customerId)
+			.stream()
+			.map(this::maptToPaymentResponse)
+			.collect(Collectors.toList());
+	}
 
-    public PaymentResponse getPaymentId(String paymentId) {
-        Payment payment = paymentRepository.findById(paymentId)
-                .orElseThrow(() -> new RuntimeException("Payment not found."));
+	public PaymentResponse getMyPaymentId(String customerId, String paymentId) {
+		Payment payment = paymentRepository.findById(paymentId)
+			.orElseThrow(() -> new RuntimeException("Payment not found."));
+		if (!payment.getBooking().getCustomer().getId().equals(customerId)) {
+			throw new RuntimeException("Access denied.");
+		}
 
-        return maptToPaymentResponse(payment);
-    }
+		return maptToPaymentResponse(payment);
+	}
 
-    public PaymentResponse verifyPayment(String adminId, String paymentId) {
-        Payment payment = paymentRepository.findById(paymentId)
-                .orElseThrow(() -> new RuntimeException("Payment not found."));
+	public List<PaymentResponse> getAllPayments(String status) {
+		List<Payment> payments;
+		if (status == null) {
+			payments = paymentRepository.findAll();
 
-        if (payment.getStatus() != Payment.Status.PENDING) {
-            throw new RuntimeException("Payment already processed.");
-        }
+		}
+		else {
+			payments = paymentRepository.findByStatus(Payment.Status.valueOf(status));
 
-        Admin admin = adminRepository.findById(adminId).orElseThrow(() -> new RuntimeException("Admin not found."));
-        payment.setStatus(Payment.Status.PAID);
-        payment.setVerifiedBy(admin);
-        payment.getBooking().setStatus(Booking.Status.COMPLETED);
-        bookingRepository.save(payment.getBooking());
-        paymentRepository.save(payment);
-        return maptToPaymentResponse(payment);
+		}
+		return payments.stream().map(this::maptToPaymentResponse).collect(Collectors.toList());
+	}
 
-    }
+	public PaymentResponse getPaymentId(String paymentId) {
+		Payment payment = paymentRepository.findById(paymentId)
+			.orElseThrow(() -> new RuntimeException("Payment not found."));
 
-    public PaymentResponse rejectPayment(String paymentId) {
-        Payment payment = paymentRepository.findById(paymentId)
-                .orElseThrow(() -> new RuntimeException("Payment not found."));
+		return maptToPaymentResponse(payment);
+	}
 
-        if (payment.getStatus() != Payment.Status.PENDING) {
-            throw new RuntimeException("Payment already processed.");
-        }
+	public PaymentResponse verifyPayment(String adminId, String paymentId) {
+		Payment payment = paymentRepository.findById(paymentId)
+			.orElseThrow(() -> new RuntimeException("Payment not found."));
 
-        payment.setStatus(Payment.Status.FAILED);
-        payment.getBooking().getCar().setStatus(Car.Status.AVAILABLE);
-        carRepository.save(payment.getBooking().getCar());
-        paymentRepository.save(payment);
+		if (payment.getStatus() != Payment.Status.PENDING) {
+			throw new RuntimeException("Payment already processed.");
+		}
 
-        return maptToPaymentResponse(payment);
-    }
+		Admin admin = adminRepository.findById(adminId).orElseThrow(() -> new RuntimeException("Admin not found."));
+		payment.setStatus(Payment.Status.PAID);
+		payment.setVerifiedBy(admin);
+		payment.getBooking().setStatus(Booking.Status.COMPLETED);
+		bookingRepository.save(payment.getBooking());
+		paymentRepository.save(payment);
+		return maptToPaymentResponse(payment);
+
+	}
+
+	public PaymentResponse rejectPayment(String paymentId) {
+		Payment payment = paymentRepository.findById(paymentId)
+			.orElseThrow(() -> new RuntimeException("Payment not found."));
+
+		if (payment.getStatus() != Payment.Status.PENDING) {
+			throw new RuntimeException("Payment already processed.");
+		}
+
+		payment.setStatus(Payment.Status.FAILED);
+		payment.getBooking().getCar().setStatus(Car.Status.AVAILABLE);
+		carRepository.save(payment.getBooking().getCar());
+		paymentRepository.save(payment);
+
+		return maptToPaymentResponse(payment);
+	}
 
 }

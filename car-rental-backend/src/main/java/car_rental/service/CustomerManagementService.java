@@ -19,57 +19,62 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class CustomerManagementService {
 
-        private final CustomerRepository customerRepository;
-        private final BookingRepository bookingRepository;
-        private final PaymentRepository paymentRepository;
+	private final CustomerRepository customerRepository;
 
-        public List<CustomerManagementResponse> getAllCustomers() {
-                List<Customer> customers = customerRepository.findAll();
-                List<CustomerManagementResponse> customerRes = customers.stream()
-                                .map(this::maptoCustomerManagementResponse).collect(Collectors.toList());
-                return customerRes;
+	private final BookingRepository bookingRepository;
 
-        }
+	private final PaymentRepository paymentRepository;
 
-        public CustomerManagementResponse getCustomerById(String customerId) {
+	public List<CustomerManagementResponse> getAllCustomers() {
+		List<Customer> customers = customerRepository.findAll();
+		List<CustomerManagementResponse> customerRes = customers.stream()
+			.map(this::maptoCustomerManagementResponse)
+			.collect(Collectors.toList());
+		return customerRes;
 
-                Customer customer = customerRepository.findById(customerId)
-                                .orElseThrow(() -> new RuntimeException(
-                                                "Customer not found"));
+	}
 
-                return maptoCustomerManagementResponse(customer);
-        }
+	public CustomerManagementResponse getCustomerById(String customerId) {
 
-        public CustomerManagementResponse toggleActive(String customerId) {
-                Customer customer = customerRepository.findById(customerId)
-                                .orElseThrow(() -> new RuntimeException("Customer not found."));
+		Customer customer = customerRepository.findById(customerId)
+			.orElseThrow(() -> new RuntimeException("Customer not found"));
 
-                customer.setIsActive(!customer.getIsActive());
-                customerRepository.save(customer);
-                return maptoCustomerManagementResponse(customer);
+		return maptoCustomerManagementResponse(customer);
+	}
 
-        }
+	public CustomerManagementResponse toggleActive(String customerId) {
+		Customer customer = customerRepository.findById(customerId)
+			.orElseThrow(() -> new RuntimeException("Customer not found."));
 
-        private CustomerManagementResponse maptoCustomerManagementResponse(Customer customer) {
-                Integer totalBookings = (int) bookingRepository.countByCustomer_Id(customer.getId());
-                Integer totalSpents = (int) paymentRepository.findByBooking_Customer_Id(customer.getId()).stream()
-                                .filter(p -> p.getStatus() == Payment.Status.PAID).mapToInt(Payment::getAmount).sum();
-                return CustomerManagementResponse.builder()
-                                .id(customer.getId())
-                                .fullName(customer.getFullName())
-                                .email(customer.getEmail())
-                                .phone(customer.getPhone())
-                                .address(customer.getAddress())
-                                .profileImage(customer.getProfileImage())
-                                .licenseFrontImage(customer.getLicenseFrontImage())
-                                .licenseBackImage(customer.getLicenseBackImage())
-                                .isActive(customer.getIsActive())
-                                .isVerified(customer.getIsVerified())
-                                .totalBookings(totalBookings)
-                                .totalSpent(totalSpents)
-                                .createdAt(customer.getCreatedAt())
-                                .build();
+		customer.setIsActive(!customer.getIsActive());
+		customerRepository.save(customer);
+		return maptoCustomerManagementResponse(customer);
 
-        }
+	}
+
+	private CustomerManagementResponse maptoCustomerManagementResponse(Customer customer) {
+		Integer totalBookings = (int) bookingRepository.countByCustomer_Id(customer.getId());
+		Integer totalSpents = (int) paymentRepository.findByBooking_Customer_Id(customer.getId())
+			.stream()
+			.filter(p -> p.getStatus() == Payment.Status.PAID)
+			.mapToInt(Payment::getAmount)
+			.sum();
+		return CustomerManagementResponse.builder()
+			.id(customer.getId())
+			.fullName(customer.getFullName())
+			.email(customer.getEmail())
+			.phone(customer.getPhone())
+			.address(customer.getAddress())
+			.profileImage(customer.getProfileImage())
+			.licenseFrontImage(customer.getLicenseFrontImage())
+			.licenseBackImage(customer.getLicenseBackImage())
+			.isActive(customer.getIsActive())
+			.isVerified(customer.getIsVerified())
+			.totalBookings(totalBookings)
+			.totalSpent(totalSpents)
+			.createdAt(customer.getCreatedAt())
+			.build();
+
+	}
 
 }

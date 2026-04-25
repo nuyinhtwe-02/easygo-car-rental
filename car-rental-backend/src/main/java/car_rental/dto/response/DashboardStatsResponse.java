@@ -13,14 +13,22 @@ import lombok.NoArgsConstructor;
 @Builder
 public class DashboardStatsResponse {
 
-    private Integer totalBookings;
-    private Integer totalRevenue;
-    private Integer availableCars;
-    private Integer rentedCars;
-    private Integer maintenanceCars;
-    private Integer pendingBookings;
-    private Integer pendingPayments;
-    private Integer totalCustomers;
-    private Integer totalCars;
+	private Integer totalBookings;
+
+	private Integer totalRevenue;
+
+	private Integer availableCars;
+
+	private Integer rentedCars;
+
+	private Integer maintenanceCars;
+
+	private Integer pendingBookings;
+
+	private Integer pendingPayments;
+
+	private Integer totalCustomers;
+
+	private Integer totalCars;
 
 }

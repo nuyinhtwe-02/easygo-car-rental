@@ -28,236 +28,227 @@ import lombok.RequiredArgsConstructor;
 @Service
 @RequiredArgsConstructor
 public class ReturnService {
-    private final ReturnRepository returnRepository;
-    private final BookingRepository bookingRepository;
-    private final PaymentRepository paymentRepository;
-    private final CarRepository carRepository;
-    private final PaymentService paymentService;
 
-    public ReturnResponse submitReturn(String customerId, ReturnRequest request) {
+	private final ReturnRepository returnRepository;
 
-        Booking booking = bookingRepository.findById(request.getBookingId())
-                .orElseThrow(() -> new RuntimeException("Booking not found."));
+	private final BookingRepository bookingRepository;
 
-        if (!booking.getCustomer().getId().equals(customerId)) {
-            throw new RuntimeException("Access denied.");
-        }
+	private final PaymentRepository paymentRepository;
 
-        if (booking.getStatus() != Booking.Status.COMPLETED) {
-            throw new RuntimeException("Payment must be verified before returning car.");
-        }
-        if (returnRepository.existsByBooking_Id(booking.getId())) {
-            throw new RuntimeException("Return already submitted for this booking.");
-        }
+	private final CarRepository carRepository;
 
-        LocalDateTime expectedReturn = booking.getEndDate();
-        LocalDateTime actualReturn = request.getActualReturn();
-        boolean isLate = actualReturn.isAfter(expectedReturn);
-        int lateHours = 0;
-        int lateDays = 0;
-        Integer lateFee = 0;
-        if (isLate) {
-            long totalLateMinutes = ChronoUnit.MINUTES.between(
-                    expectedReturn, actualReturn);
-            long totalLateHours = (long) Math.ceil(
-                    totalLateMinutes / 60.0);
-            lateHours = (int) totalLateHours;
-            if (lateHours < 24) {
-                Integer pricePerHour = booking.getCar().getVariant().getPricePerHour();
-                if (pricePerHour == null) {
-                    lateDays = 1;
-                    lateFee = new BigDecimal(booking.getCar().getVariant().getPricePerDay())
-                            .multiply(booking.getCar().getVariant().getPenaltyRate()).setScale(0, RoundingMode.HALF_UP)
-                            .intValue();
+	private final PaymentService paymentService;
 
-                } else {
-                    lateFee = new BigDecimal(booking.getCar().getVariant().getPricePerHour())
-                            .multiply(BigDecimal.valueOf(totalLateHours))
-                            .multiply(booking.getCar().getVariant().getPenaltyRate()).setScale(0, RoundingMode.HALF_UP)
-                            .intValue();
-                }
-            } else {
-                lateDays = (int) Math.ceil(totalLateHours / 24.0);
-                lateFee = new BigDecimal(booking.getCar().getVariant().getPricePerDay())
-                        .multiply(BigDecimal.valueOf(lateDays))
-                        .multiply(booking.getCar().getVariant().getPenaltyRate())
-                        .setScale(0, RoundingMode.HALF_UP).intValue();
-            }
+	// public ReturnResponse submitReturn(String customerId, ReturnRequest request) {
 
-        }
+	// Booking booking = bookingRepository.findById(request.getBookingId())
+	// .orElseThrow(() -> new RuntimeException("Booking not found."));
 
-        String id = IdGenerator.withDate("RET", returnRepository.count());
-        Return returnRecord = Return.builder().id(id).booking(booking).expectedReturn(expectedReturn)
-                .actualReturn(actualReturn).isLate(isLate).lateDays(lateDays).lateHours(lateHours).lateFee(lateFee)
-                .conditionNote(request.getConditionNote()).createdAt(LocalDateTime.now()).build();
+	// if (!booking.getCustomer().getId().equals(customerId)) {
+	// throw new RuntimeException("Access denied.");
+	// }
 
-        booking.getCar().setStatus(Car.Status.AVAILABLE);
-        carRepository.save(booking.getCar());
+	// if (booking.getStatus() != Booking.Status.COMPLETED) {
+	// throw new RuntimeException("Payment must be verified before returning car.");
+	// }
+	// if (returnRepository.existsByBooking_Id(booking.getId())) {
+	// throw new RuntimeException("Return already submitted for this booking.");
+	// }
 
-        if (lateFee > 0) {
+	// LocalDateTime expectedReturn = booking.getEndDate();
+	// LocalDateTime actualReturn = request.getActualReturn();
+	// boolean isLate = actualReturn.isAfter(expectedReturn);
+	// int lateHours = 0;
+	// int lateDays = 0;
+	// Integer lateFee = 0;
+	// if (isLate) {
+	// long totalLateMinutes = ChronoUnit.MINUTES.between(
+	// expectedReturn, actualReturn);
+	// long totalLateHours = (long) Math.ceil(
+	// totalLateMinutes / 60.0);
+	// lateHours = (int) totalLateHours;
+	// if (lateHours < 24) {
+	// Integer pricePerHour = booking.getCar().getVariant().getPricePerHour();
+	// if (pricePerHour == null) {
+	// lateDays = 1;
+	// lateFee = new BigDecimal(booking.getCar().getVariant().getPricePerDay())
+	// .multiply(booking.getCar().getVariant().getPenaltyRate()).setScale(0,
+	// RoundingMode.HALF_UP)
+	// .intValue();
 
-            String lateFeePaymentId = IdGenerator.withDate("PAY", paymentRepository.count());
-            Payment lateFeePayment = Payment.builder().id(lateFeePaymentId).booking(booking).amount(lateFee)
-                    .paymentType(Payment.PaymentType.LATE_FEE).status(Payment.Status.PENDING)
-                    .paymentDate(LocalDateTime.now()).build();
-            paymentRepository.save(lateFeePayment);
-        }
-        returnRepository.save(returnRecord);
-        return mapToResponse(returnRecord);
+	// } else {
+	// lateFee = new BigDecimal(booking.getCar().getVariant().getPricePerHour())
+	// .multiply(BigDecimal.valueOf(totalLateHours))
+	// .multiply(booking.getCar().getVariant().getPenaltyRate()).setScale(0,
+	// RoundingMode.HALF_UP)
+	// .intValue();
+	// }
+	// } else {
+	// lateDays = (int) Math.ceil(totalLateHours / 24.0);
+	// lateFee = new BigDecimal(booking.getCar().getVariant().getPricePerDay())
+	// .multiply(BigDecimal.valueOf(lateDays))
+	// .multiply(booking.getCar().getVariant().getPenaltyRate())
+	// .setScale(0, RoundingMode.HALF_UP).intValue();
+	// }
 
-    }
+	// }
 
-    public List<ReturnResponse> getMyReturns(String customerId) {
-        List<Return> returns = returnRepository.findByBooking_Customer_Id(customerId);
-        return returns.stream().map(this::mapToResponse).collect(Collectors.toList());
+	// String id = IdGenerator.withDate("RET", returnRepository.count());
+	// Return returnRecord =
+	// Return.builder().id(id).booking(booking).expectedReturn(expectedReturn)
+	// .actualReturn(actualReturn).isLate(isLate).lateDays(lateDays).lateHours(lateHours).lateFee(lateFee)
+	// .conditionNote(request.getConditionNote()).createdAt(LocalDateTime.now()).build();
 
-    }
+	// booking.getCar().setStatus(Car.Status.AVAILABLE);
+	// carRepository.save(booking.getCar());
 
-    public List<ReturnResponse> getAllReturns() {
-        return returnRepository.findAll().stream().map(this::mapToResponse).collect(Collectors.toList());
-    }
+	// if (lateFee > 0) {
 
-    public ReturnResponse getReturnById(String returnId) {
-        Return returnRecord = returnRepository.findById(returnId)
-                .orElseThrow(() -> new RuntimeException("Return not found."));
-        return mapToResponse(returnRecord);
-    }
+	// String lateFeePaymentId = IdGenerator.withDate("PAY", paymentRepository.count());
+	// Payment lateFeePayment =
+	// Payment.builder().id(lateFeePaymentId).booking(booking).amount(lateFee)
+	// .paymentType(Payment.PaymentType.LATE_FEE).status(Payment.Status.PENDING)
+	// .paymentDate(LocalDateTime.now()).build();
+	// paymentRepository.save(lateFeePayment);
+	// }
+	// returnRepository.save(returnRecord);
+	// return mapToResponse(returnRecord);
 
-    private ReturnResponse mapToResponse(Return carReturn) {
+	// }
 
-        Booking booking = carReturn.getBooking();
-        Car car = booking.getCar();
-        CarVariant variant = car.getVariant();
+	public List<ReturnResponse> getMyReturns(String customerId) {
+		List<Return> returns = returnRepository.findByBooking_Customer_Id(customerId);
+		return returns.stream().map(this::mapToResponse).collect(Collectors.toList());
 
-        String carInfo = variant.getBrand().getName() + " "
-                + variant.getModel().getName() + " "
-                + variant.getColor();
+	}
 
-        return ReturnResponse.builder()
-                .id(carReturn.getId())
-                .bookingId(booking.getId())
-                .customerName(booking.getCustomer().getFullName())
-                .carInfo(carInfo)
-                .registrationNumber(car.getRegistrationNumber())
-                .expectedReturn(
-                        carReturn.getExpectedReturn())
-                .actualReturn(
-                        carReturn.getActualReturn())
-                .isLate(carReturn.getIsLate())
-                .lateHours(carReturn.getLateHours())
-                .lateDays(carReturn.getLateDays())
-                .lateFee(carReturn.getLateFee())
-                .conditionNote(carReturn.getConditionNote())
-                .createdAt(carReturn.getCreatedAt())
-                .build();
-    }
-public ReturnResponse createReturn(
-        String bookingId,
-        ReturnRequest request) {
+	public List<ReturnResponse> getAllReturns() {
+		return returnRepository.findAll().stream().map(this::mapToResponse).collect(Collectors.toList());
+	}
 
-    Booking booking = bookingRepository.findById(bookingId)
-            .orElseThrow(() -> new RuntimeException(
-                    "Booking not found"));
+	public ReturnResponse getReturnById(String returnId) {
+		Return returnRecord = returnRepository.findById(returnId)
+			.orElseThrow(() -> new RuntimeException("Return not found."));
+		return mapToResponse(returnRecord);
+	}
 
- 
-    if (booking.getStatus() != Booking.Status.COMPLETED) {
-        throw new RuntimeException(
-            "Booking payment must be verified " +
-            "before recording return");
-    }
+	private ReturnResponse mapToResponse(Return carReturn) {
 
-    if (returnRepository.existsByBooking_Id(bookingId)) {
-        throw new RuntimeException(
-            "Return already recorded for this booking");
-    }
+		Booking booking = carReturn.getBooking();
+		Car car = booking.getCar();
+		CarVariant variant = car.getVariant();
 
-    LocalDateTime expectedReturn = booking.getEndDate();
-    LocalDateTime actualReturn   = request.getActualReturn();
+		String carInfo = variant.getBrand().getName() + " " + variant.getModel().getName() + " " + variant.getColor();
 
-    if (actualReturn.isAfter(LocalDateTime.now())) {
-        throw new RuntimeException(
-            "Actual return date cannot be in the future");
-    }
+		return ReturnResponse.builder()
+			.id(carReturn.getId())
+			.bookingId(booking.getId())
+			.customerName(booking.getCustomer().getFullName())
+			.carInfo(carInfo)
+			.registrationNumber(car.getRegistrationNumber())
+			.expectedReturn(carReturn.getExpectedReturn())
+			.actualReturn(carReturn.getActualReturn())
+			.isLate(carReturn.getIsLate())
+			.lateHours(carReturn.getLateHours())
+			.lateDays(carReturn.getLateDays())
+			.lateFee(carReturn.getLateFee())
+			.conditionNote(carReturn.getConditionNote())
+			.createdAt(carReturn.getCreatedAt())
+			.build();
+	}
 
-    boolean    isLate   = actualReturn.isAfter(expectedReturn);
-    int        lateHours = 0;
-    int        lateDays  = 0;
-    Integer    lateFee   = 0;
+	public ReturnResponse createReturn(String bookingId, ReturnRequest request) {
 
-    if (isLate) {
+		Booking booking = bookingRepository.findById(bookingId)
+			.orElseThrow(() -> new RuntimeException("Booking not found"));
 
-        long totalLateMinutes = ChronoUnit.MINUTES.between(
-                expectedReturn, actualReturn);
-        long totalLateHours = (long) Math.ceil(
-                totalLateMinutes / 60.0);
+		if (booking.getStatus() != Booking.Status.COMPLETED) {
+			throw new RuntimeException("Booking payment must be verified " + "before recording return");
+		}
 
-        lateHours = (int) totalLateHours;
+		if (returnRepository.existsByBooking_Id(bookingId)) {
+			throw new RuntimeException("Return already recorded for this booking");
+		}
 
-        CarVariant variant = booking.getCar().getVariant();
+		LocalDateTime expectedReturn = booking.getEndDate();
+		LocalDateTime actualReturn = request.getActualReturn();
 
-        if (totalLateHours < 24) {
-            if (variant.getPricePerHour() != null) {
-                lateFee = variant.getPricePerHour()
-                        * (int) totalLateHours;
-            } else {
-                lateDays = 1;
-                lateFee = new BigDecimal(
-                        variant.getPricePerDay())
-                        .multiply(variant.getPenaltyRate())
-                        .setScale(0, RoundingMode.HALF_UP)
-                        .intValue();
-            }
-        } else {
-            lateDays = (int) Math.ceil(
-                    totalLateHours / 24.0);
-            lateFee = new BigDecimal(
-                    variant.getPricePerDay())
-                    .multiply(BigDecimal.valueOf(lateDays))
-                    .multiply(variant.getPenaltyRate())
-                    .setScale(0, RoundingMode.HALF_UP)
-                    .intValue();
-        }
-    }
+		if (actualReturn.isAfter(LocalDateTime.now())) {
+			throw new RuntimeException("Actual return date cannot be in the future");
+		}
 
-    String returnId = IdGenerator.withDate(
-            "RET", returnRepository.count());
+		boolean isLate = actualReturn.isAfter(expectedReturn);
+		int lateHours = 0;
+		int lateDays = 0;
+		Integer lateFee = 0;
 
-    Return returnRecord = Return.builder()
-            .id(returnId)
-            .booking(booking)
-            .expectedReturn(expectedReturn)
-            .actualReturn(actualReturn)
-            .isLate(isLate)
-            .lateHours(lateHours)
-            .lateDays(lateDays)
-            .lateFee(lateFee)
-            .conditionNote(request.getConditionNote())
-            .createdAt(LocalDateTime.now())
-            .build();
+		if (isLate) {
 
-    returnRepository.save(returnRecord);
+			long totalLateMinutes = ChronoUnit.MINUTES.between(expectedReturn, actualReturn);
+			long totalLateHours = (long) Math.ceil(totalLateMinutes / 60.0);
 
-    Car car = booking.getCar();
-    car.setStatus(Car.Status.AVAILABLE);
-    carRepository.save(car);
+			lateHours = (int) totalLateHours;
 
-    if (lateFee > 0) {
-        String lateFeePaymentId = IdGenerator.withDate(
-                "PAY", paymentRepository.count());
+			CarVariant variant = booking.getCar().getVariant();
 
-        Payment lateFeePayment = Payment.builder()
-                .id(lateFeePaymentId)
-                .booking(booking)
-                .amount(lateFee)
-                .paymentType(Payment.PaymentType.LATE_FEE)
-                .status(Payment.Status.PENDING)
-                .paymentMethod(null) // set when admin verifies
-                .paymentDate(LocalDateTime.now())
-                .build();
+			if (totalLateHours < 24) {
+				if (variant.getPricePerHour() != null) {
+					lateFee = variant.getPricePerHour() * (int) totalLateHours;
+				}
+				else {
+					lateDays = 1;
+					lateFee = new BigDecimal(variant.getPricePerDay()).multiply(variant.getPenaltyRate())
+						.setScale(0, RoundingMode.HALF_UP)
+						.intValue();
+				}
+			}
+			else {
+				lateDays = (int) Math.ceil(totalLateHours / 24.0);
+				lateFee = new BigDecimal(variant.getPricePerDay()).multiply(BigDecimal.valueOf(lateDays))
+					.multiply(variant.getPenaltyRate())
+					.setScale(0, RoundingMode.HALF_UP)
+					.intValue();
+			}
+		}
 
-        paymentRepository.save(lateFeePayment);
-    }
+		String returnId = IdGenerator.withDate("RET", returnRepository.count());
 
-    return mapToResponse(returnRecord);
-}
+		Return returnRecord = Return.builder()
+			.id(returnId)
+			.booking(booking)
+			.expectedReturn(expectedReturn)
+			.actualReturn(actualReturn)
+			.isLate(isLate)
+			.lateHours(lateHours)
+			.lateDays(lateDays)
+			.lateFee(lateFee)
+			.conditionNote(request.getConditionNote())
+			.createdAt(LocalDateTime.now())
+			.build();
+
+		returnRepository.save(returnRecord);
+
+		Car car = booking.getCar();
+		car.setStatus(Car.Status.AVAILABLE);
+		carRepository.save(car);
+
+		if (lateFee > 0) {
+			String lateFeePaymentId = IdGenerator.withDate("PAY", paymentRepository.count());
+
+			Payment lateFeePayment = Payment.builder()
+				.id(lateFeePaymentId)
+				.booking(booking)
+				.amount(lateFee)
+				.paymentType(Payment.PaymentType.LATE_FEE)
+				.status(Payment.Status.PENDING)
+				.paymentMethod(null) // set when admin verifies
+				.paymentDate(LocalDateTime.now())
+				.build();
+
+			paymentRepository.save(lateFeePayment);
+		}
+
+		return mapToResponse(returnRecord);
+	}
+
 }

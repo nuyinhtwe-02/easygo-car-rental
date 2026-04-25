@@ -10,11 +10,19 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class TempCustomerData {
-    private String fullName;
-    private String email;
-    private String password;
-    private String phone;
-    private String address;
-    private String licenseFrontImage;
-    private String licenseBackImage;
+
+	private String fullName;
+
+	private String email;
+
+	private String password;
+
+	private String phone;
+
+	private String address;
+
+	private String licenseFrontImage;
+
+	private String licenseBackImage;
+
 }

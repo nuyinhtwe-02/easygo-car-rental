@@ -23,44 +23,49 @@ import lombok.NoArgsConstructor;
 @Builder
 public class Admin {
 
-    @Id
-    @Column(name = "id")
-    private String id;
+	@Id
+	@Column(name = "id")
+	private String id;
 
-    @Column(name = "full_name", nullable = false)
-    private String fullName;
+	@Column(name = "full_name", nullable = false)
+	private String fullName;
 
-    @Column(nullable = false, unique = true)
-    private String email;
+	@Column(nullable = false, unique = true)
+	private String email;
 
-    @Column(nullable = false)
-    private String password;
+	@Column(nullable = false)
+	private String password;
 
-    private String phone;
+	private String phone;
 
-    @Column(name = "profile_image")
-    private String profileImage;
+	@Column(name = "profile_image")
+	private String profileImage;
 
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
-    @Builder.Default
-    private Role role = Role.ADMIN;
+	@Enumerated(EnumType.STRING)
+	@Column(nullable = false)
+	@Builder.Default
+	private Role role = Role.ADMIN;
 
-    @Column(name = "is_first_login")
-    @Builder.Default
-    private Boolean isFirstLogin = true;
-    @Column(name = "is_active")
-    @Builder.Default
-    private Boolean isActive = true;
-    @ManyToOne
-    @JoinColumn(name = "created_by")
-    private Admin createdBy;
+	@Column(name = "is_first_login")
+	@Builder.Default
+	private Boolean isFirstLogin = true;
 
-    @Column(name = "created_at")
-    @Builder.Default
-    private LocalDateTime createdAt = LocalDateTime.now();
+	@Column(name = "is_active")
+	@Builder.Default
+	private Boolean isActive = true;
 
-    public enum Role {
-        SUPER_ADMIN, ADMIN
-    }
+	@ManyToOne
+	@JoinColumn(name = "created_by")
+	private Admin createdBy;
+
+	@Column(name = "created_at")
+	@Builder.Default
+	private LocalDateTime createdAt = LocalDateTime.now();
+
+	public enum Role {
+
+		SUPER_ADMIN, ADMIN
+
+	}
+
 }

@@ -11,12 +11,11 @@ import java.lang.annotation.*;
 @Retention(RetentionPolicy.RUNTIME)
 public @interface ValidPassword {
 
-    String message() default "Password must be at least 8 characters "
-            + "and contain at least one letter, one number, "
-            + "and one special character";
+	String message() default "Password must be at least 8 characters " + "and contain at least one letter, one number, "
+			+ "and one special character";
 
-    Class<?>[] groups() default {};
+	Class<?>[] groups() default {};
 
-    Class<? extends Payload>[] payload() default {};
+	Class<? extends Payload>[] payload() default {};
 
 }

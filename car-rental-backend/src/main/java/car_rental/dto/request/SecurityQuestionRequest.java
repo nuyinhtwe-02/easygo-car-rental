@@ -5,9 +5,11 @@ import lombok.Data;
 
 @Data
 public class SecurityQuestionRequest {
-    @NotBlank(message = "Question is required")
-    private String question;
-    @NotBlank(message = "Question is required")
-    private String answer;
+
+	@NotBlank(message = "Question is required")
+	private String question;
+
+	@NotBlank(message = "Question is required")
+	private String answer;
 
 }

@@ -30,127 +30,160 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class AdminService {
 
-    private final AdminRepository adminRepository;
-    private final OtpTokenRepository otpTokenRepository;
-    private final PasswordEncoder passwordEncoder;
-    private final EmailService emailService;
-    private final FileStorageService fileStorageService;
-    ObjectMapper objectMapper = new ObjectMapper();
+	private final AdminRepository adminRepository;
 
-    public void createAdmin(String creatorId, CreateAdminRequest request) throws Exception {
+	private final OtpTokenRepository otpTokenRepository;
 
-        if (adminRepository.existsByEmail(request.getEmail())) {
-            throw new RuntimeException("Admin account already exists with this email.");
-        }
-        TempAdminData tempAdminData = TempAdminData.builder().fullName(request.getFullName())
-                .email(request.getEmail()).phone(request.getPhone()).creatorId(creatorId).build();
-        String tempDataJson = objectMapper.writeValueAsString(tempAdminData);
-        String otp = String.format("%06d", new Random().nextInt(999999));
-        otpTokenRepository.deleteByEmail(request.getEmail());
-        otpTokenRepository.save(OtpToken.builder().email(request.getEmail()).otp(otp).userType(UserType.ADMIN)
-                .tempData(tempDataJson).expiresAt(LocalDateTime.now().plusMinutes(10)).isUsed(false).build());
-        emailService.sendAdminOtpEmail(request.getEmail(), request.getFullName(), otp);
+	private final PasswordEncoder passwordEncoder;
 
-    }
+	private final EmailService emailService;
 
-    public AdminResponse verifyAndCreateAdmin(VerifyEmailRequest request) throws Exception {
+	private final FileStorageService fileStorageService;
 
-        OtpToken otpToken = otpTokenRepository.findByEmailAndOtpAndIsUsedFalse(request.getEmail(), request.getOtp())
-                .orElseThrow(() -> new RuntimeException("Invalid OTP"));
+	ObjectMapper objectMapper = new ObjectMapper();
 
-        if (otpToken.getExpiresAt().isBefore(LocalDateTime.now())) {
-            throw new RuntimeException("OTP Expired");
+	public void createAdmin(String creatorId, CreateAdminRequest request) throws Exception {
 
-        }
+		if (adminRepository.existsByEmail(request.getEmail())) {
+			throw new RuntimeException("Admin account already exists with this email.");
+		}
+		TempAdminData tempAdminData = TempAdminData.builder()
+			.fullName(request.getFullName())
+			.email(request.getEmail())
+			.phone(request.getPhone())
+			.creatorId(creatorId)
+			.build();
+		String tempDataJson = objectMapper.writeValueAsString(tempAdminData);
+		String otp = String.format("%06d", new Random().nextInt(999999));
+		otpTokenRepository.deleteByEmail(request.getEmail());
+		otpTokenRepository.save(OtpToken.builder()
+			.email(request.getEmail())
+			.otp(otp)
+			.userType(UserType.ADMIN)
+			.tempData(tempDataJson)
+			.expiresAt(LocalDateTime.now().plusMinutes(10))
+			.isUsed(false)
+			.build());
+		emailService.sendAdminOtpEmail(request.getEmail(), request.getFullName(), otp);
 
-        TempAdminData tempAdminData = objectMapper.readValue(otpToken.getTempData(), TempAdminData.class);
-        String adminId = IdGenerator.simple("ADM", adminRepository.count());
-        String tempPassword = "Admin@1234";
-        Admin creator_admin = adminRepository.findById(tempAdminData.getCreatorId())
-                .orElseThrow(() -> new RuntimeException("Creater Admin does not exist"));
+	}
 
-        Admin newAdmin = Admin.builder().id(adminId).fullName(tempAdminData.getFullName())
-                .email(tempAdminData.getEmail()).password(passwordEncoder.encode(tempPassword))
-                .phone(tempAdminData.getPhone()).role(Admin.Role.ADMIN).isFirstLogin(true).isActive(true)
-                .createdBy(creator_admin).createdAt(LocalDateTime.now()).build();
+	public AdminResponse verifyAndCreateAdmin(VerifyEmailRequest request) throws Exception {
 
-        adminRepository.save(newAdmin);
-        otpToken.setIsUsed(true);
-        otpTokenRepository.save(otpToken);
-        emailService.sendAdminCredentials(tempAdminData.getEmail(), tempAdminData.getFullName(), tempPassword);
-        return AdminResponse.builder().id(adminId).fullName(tempAdminData.getFullName())
-                .email(tempAdminData.getEmail())
-                .phone(tempAdminData.getPhone()).role(Admin.Role.ADMIN.name()).isFirstLogin(true).isActive(true)
-                .createdAt(LocalDateTime.now().toString()).build();
+		OtpToken otpToken = otpTokenRepository.findByEmailAndOtpAndIsUsedFalse(request.getEmail(), request.getOtp())
+			.orElseThrow(() -> new RuntimeException("Invalid OTP"));
 
-    }
+		if (otpToken.getExpiresAt().isBefore(LocalDateTime.now())) {
+			throw new RuntimeException("OTP Expired");
 
-    public List<AdminResponse> getAllAdmins() {
+		}
 
-        return adminRepository.findAll().stream().map(this::mapToResponse).collect(Collectors.toList());
-    }
+		TempAdminData tempAdminData = objectMapper.readValue(otpToken.getTempData(), TempAdminData.class);
+		String adminId = IdGenerator.simple("ADM", adminRepository.count());
+		String tempPassword = "Admin@1234";
+		Admin creator_admin = adminRepository.findById(tempAdminData.getCreatorId())
+			.orElseThrow(() -> new RuntimeException("Creater Admin does not exist"));
 
-    public AdminResponse mapToResponse(Admin admin) {
-        return AdminResponse.builder().id(admin.getId()).fullName(admin.getFullName()).email(admin.getEmail())
-                .phone(admin.getPhone()).profileImage(admin.getProfileImage()).role(admin.getRole().name())
-                .isFirstLogin(admin.getIsFirstLogin()).isActive(admin.getIsActive())
-                .createdAt(admin.getCreatedAt().toString()).build();
-    }
+		Admin newAdmin = Admin.builder()
+			.id(adminId)
+			.fullName(tempAdminData.getFullName())
+			.email(tempAdminData.getEmail())
+			.password(passwordEncoder.encode(tempPassword))
+			.phone(tempAdminData.getPhone())
+			.role(Admin.Role.ADMIN)
+			.isFirstLogin(true)
+			.isActive(true)
+			.createdBy(creator_admin)
+			.createdAt(LocalDateTime.now())
+			.build();
 
-    public AdminResponse getAdminById(String adminId) {
-        Admin admin = adminRepository.findById(adminId).orElseThrow(() -> new RuntimeException("Admin not found"));
-        return mapToResponse(admin);
-    }
+		adminRepository.save(newAdmin);
+		otpToken.setIsUsed(true);
+		otpTokenRepository.save(otpToken);
+		emailService.sendAdminCredentials(tempAdminData.getEmail(), tempAdminData.getFullName(), tempPassword);
+		return AdminResponse.builder()
+			.id(adminId)
+			.fullName(tempAdminData.getFullName())
+			.email(tempAdminData.getEmail())
+			.phone(tempAdminData.getPhone())
+			.role(Admin.Role.ADMIN.name())
+			.isFirstLogin(true)
+			.isActive(true)
+			.createdAt(LocalDateTime.now().toString())
+			.build();
 
-    public AdminResponse deactivateAdmin(String adminId) {
-        Admin admin = adminRepository.findById(adminId)
-                .orElseThrow(() -> new RuntimeException(
-                        "Admin not found"));
+	}
 
-        if (admin.getRole() == Admin.Role.SUPER_ADMIN) {
-            throw new RuntimeException("Cannot deactivate Super Admin");
-        }
+	public List<AdminResponse> getAllAdmins() {
 
-        if (!admin.getIsActive()) {
-            throw new RuntimeException("Admin is already deactivated");
-        }
-        admin.setIsActive(false);
-        adminRepository.save(admin);
-        return mapToResponse(admin);
+		return adminRepository.findAll().stream().map(this::mapToResponse).collect(Collectors.toList());
+	}
 
-    }
+	public AdminResponse mapToResponse(Admin admin) {
+		return AdminResponse.builder()
+			.id(admin.getId())
+			.fullName(admin.getFullName())
+			.email(admin.getEmail())
+			.phone(admin.getPhone())
+			.profileImage(admin.getProfileImage())
+			.role(admin.getRole().name())
+			.isFirstLogin(admin.getIsFirstLogin())
+			.isActive(admin.getIsActive())
+			.createdAt(admin.getCreatedAt().toString())
+			.build();
+	}
 
-    public AdminResponse activateAdmin(String adminId) {
-        Admin admin = adminRepository.findById(adminId)
-                .orElseThrow(() -> new RuntimeException(
-                        "Admin not found"));
+	public AdminResponse getAdminById(String adminId) {
+		Admin admin = adminRepository.findById(adminId).orElseThrow(() -> new RuntimeException("Admin not found"));
+		return mapToResponse(admin);
+	}
 
-        if (admin.getIsActive()) {
-            throw new RuntimeException("Admin is already active.");
-        }
-        admin.setIsActive(true);
-        adminRepository.save(admin);
-        return mapToResponse(admin);
+	public AdminResponse deactivateAdmin(String adminId) {
+		Admin admin = adminRepository.findById(adminId).orElseThrow(() -> new RuntimeException("Admin not found"));
 
-    }
+		if (admin.getRole() == Admin.Role.SUPER_ADMIN) {
+			throw new RuntimeException("Cannot deactivate Super Admin");
+		}
 
-    public AdminResponse adminUpdateProfile(String adminId, UpdateAdminProfileRequest request,
-            MultipartFile profileImage) throws IOException {
+		if (!admin.getIsActive()) {
+			throw new RuntimeException("Admin is already deactivated");
+		}
+		admin.setIsActive(false);
+		adminRepository.save(admin);
+		return mapToResponse(admin);
 
-        Admin admin = adminRepository.findById(adminId).orElseThrow(() -> new RuntimeException("Admin not found."));
-        admin.setFullName(request.getFullName());
-        admin.setPhone(request.getPhone());
+	}
 
-        if (profileImage != null && !profileImage.isEmpty()) {
-            if (admin.getProfileImage() != null) {
-                fileStorageService.deleteFile(admin.getProfileImage());
-            }
-            String imagePath = fileStorageService.saveFileWithId(profileImage, "profiles", adminId);
-            admin.setProfileImage(imagePath);
+	public AdminResponse activateAdmin(String adminId) {
+		Admin admin = adminRepository.findById(adminId).orElseThrow(() -> new RuntimeException("Admin not found"));
 
-        }
-        adminRepository.save(admin);
-        return mapToResponse(admin);
+		if (admin.getIsActive()) {
+			throw new RuntimeException("Admin is already active.");
+		}
+		admin.setIsActive(true);
+		adminRepository.save(admin);
+		return mapToResponse(admin);
 
-    }
+	}
+
+	public AdminResponse adminUpdateProfile(String adminId, UpdateAdminProfileRequest request,
+			MultipartFile profileImage) throws IOException {
+
+		Admin admin = adminRepository.findById(adminId).orElseThrow(() -> new RuntimeException("Admin not found."));
+		admin.setFullName(request.getFullName());
+		admin.setPhone(request.getPhone());
+
+		if (profileImage != null && !profileImage.isEmpty()) {
+			if (admin.getProfileImage() != null) {
+				fileStorageService.deleteFile(admin.getProfileImage());
+			}
+			String imagePath = fileStorageService.saveFileWithId(profileImage, "profiles", adminId);
+			admin.setProfileImage(imagePath);
+
+		}
+		adminRepository.save(admin);
+		return mapToResponse(admin);
+
+	}
+
 }

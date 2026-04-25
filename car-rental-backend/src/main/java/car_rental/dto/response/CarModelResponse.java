@@ -11,10 +11,14 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class CarModelResponse {
 
-    private String id;
-    private String name;
-    private String brandId;
-    private String brandName;
-    private Boolean isDeleted;
+	private String id;
+
+	private String name;
+
+	private String brandId;
+
+	private String brandName;
+
+	private Boolean isDeleted;
 
 }

@@ -8,10 +8,12 @@ import lombok.Data;
 
 @Data
 public class ReturnRequest {
-    // @NotBlank(message = "Booking is required.")
-    // private String bookingId;
-    @NotNull(message = "Return date is required.")
-    private LocalDateTime actualReturn;
-    private String conditionNote;
+
+	// @NotBlank(message = "Booking is required.")
+	// private String bookingId;
+	@NotNull(message = "Return date is required.")
+	private LocalDateTime actualReturn;
+
+	private String conditionNote;
 
 }

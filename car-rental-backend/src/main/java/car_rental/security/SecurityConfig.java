@@ -24,104 +24,76 @@ import org.springframework.web.cors.CorsConfigurationSource;
 @EnableMethodSecurity
 public class SecurityConfig {
 
-        @Autowired
-        private JwtFilter jwtFilter;
+	@Autowired
+	private JwtFilter jwtFilter;
 
-        @Bean
-        public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-                // disable crsf protection for browser sessions
-                http.csrf(csrf -> csrf.disable())
-                                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
-                                .authorizeHttpRequests(auth -> auth
-                                                .requestMatchers(
-                                                                "/api/auth/admin/login",
-                                                                "/api/auth/admin/forgot-password",
-                                                                "/api/auth/admin/reset-password",
-                                                                "/api/auth/customer/register",
-                                                                "/api/auth/customer/login",
-                                                                "/api/auth/customer/forgot-password",
-                                                                "/api/auth/customer/reset-password",
-                                                                "/api/auth/customer/verify-email",
-                                                                "/api/admins/verify-and-create",
-                                                                "/uploads/car-variants/**",
-                                                                "/api/variants/browse",
-                                                                 "/uploads/payments/**",
-                                                                  "/uploads/profiles/**",   
-                                                                "/uploads/licenses/**" ,
-                                                                 "/api/categories/**",
-                                                                "/api/brands/**",
-                                                                "/api/models/**",
-                                                                "/api/variants/**",
-                                                                "api/cars/**"
+	@Bean
+	public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+		// disable crsf protection for browser sessions
+		http.csrf(csrf -> csrf.disable())
+			.cors(cors -> cors.configurationSource(corsConfigurationSource()))
+			.authorizeHttpRequests(auth -> auth.requestMatchers("/api/auth/admin/login",
+					"/api/auth/admin/forgot-password", "/api/auth/admin/reset-password", "/api/auth/customer/register",
+					"/api/auth/customer/login", "/api/auth/customer/forgot-password",
+					"/api/auth/customer/reset-password", "/api/auth/customer/verify-email",
+					"/api/admins/verify-and-create", "/uploads/car-variants/**", "/api/variants/browse",
+					"/uploads/payments/**", "/uploads/profiles/**", "/uploads/licenses/**", "/api/categories/**",
+					"/api/brands/**", "/api/models/**", "/api/variants/**", "api/cars/**", "/api/notifications/stream"
 
-                                                ).permitAll()
+			)
+				.permitAll()
 
-                                                .requestMatchers(
-                                                                "/api/admins/send-otp",
-                                                                "/api/admins/verify-and-create",
-                                                                "/api/admins/{id}/deactivate",
-                                                                "/api/admins/{id}/activate", "/api/admins")
-                                                .hasRole("SUPER_ADMIN")
+				.requestMatchers("/api/admins/send-otp", "/api/admins/verify-and-create", "/api/admins/{id}/deactivate",
+						"/api/admins/{id}/activate", "/api/admins")
+				.hasRole("SUPER_ADMIN")
 
-                                                .requestMatchers(
-                                                                "/api/admins/profile",
-                                                                 
+				.requestMatchers("/api/admins/profile",
 
-                                                                "/api/admins/{id}")
-                                                .hasAnyRole("ADMIN", "SUPER_ADMIN")
-                                                .requestMatchers(
-                                                                "/api/cars/**",
-                                                                "/api/drivers/**",
-                                                               
-                                                                "/api/bookings/admin/**",
-                                                                "/api/payments/admin/**",
-                                                                "/api/returns/admin/**",
-                                                                "/api/customers/admin/**",
-                                                                "/api/dashboard/**",
-                                                                "/api/files/payments/**",
-                                                                "/api/admin/profile"
-                                                               
+						"/api/admins/{id}")
+				.hasAnyRole("ADMIN", "SUPER_ADMIN")
+				.requestMatchers("/api/cars/**", "/api/drivers/**",
 
-                                                ).hasAnyRole("ADMIN", "SUPER_ADMIN")
+						"/api/bookings/admin/**", "/api/payments/admin/**", "/api/returns/admin/**",
+						"/api/customers/admin/**", "/api/dashboard/**", "/api/files/payments/**", "/api/admin/profile"
 
-                                                .requestMatchers(
-                                                                "/api/bookings/customer/**",
-                                                                "/api/payments/customer/**",
-                                                                "/api/returns/customer/**")
-                                                .hasRole("CUSTOMER")
+				)
+				.hasAnyRole("ADMIN", "SUPER_ADMIN")
 
-                                                .requestMatchers("/api/files/licenses/**", "/api/files/profiles/**")
-                                                .hasAnyRole("ADMIN", "SUPER_ADMIN", "CUSTOMER")
-                                                .anyRequest().authenticated())
+				.requestMatchers("/api/bookings/customer/**", "/api/payments/customer/**", "/api/returns/customer/**")
+				.hasRole("CUSTOMER")
 
-                                // disable session
-                                .sessionManagement(session -> session
-                                                .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+				.requestMatchers("/api/files/licenses/**", "/api/files/profiles/**")
+				.hasAnyRole("ADMIN", "SUPER_ADMIN", "CUSTOMER")
+				.anyRequest()
+				.authenticated())
 
-                                .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
-                return http.build();
+			// disable session
+			.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 
-        }
+			.addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
+		return http.build();
 
-        @Bean
-        public CorsConfigurationSource corsConfigurationSource() {
+	}
 
-                CorsConfiguration config = new CorsConfiguration();
-                config.setAllowedOrigins(List.of("http://localhost:5173"));
-                config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "PATCH"));
-                config.setAllowedHeaders(List.of("*"));
-                config.setAllowCredentials(true);
-                UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-                // apply cors config to all routes
-                source.registerCorsConfiguration("/**", config);
-                return source;
+	@Bean
+	public CorsConfigurationSource corsConfigurationSource() {
 
-        }
+		CorsConfiguration config = new CorsConfiguration();
+		config.setAllowedOrigins(List.of("http://localhost:5173"));
+		config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "PATCH"));
+		config.setAllowedHeaders(List.of("*"));
+		config.setAllowCredentials(true);
+		UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+		// apply cors config to all routes
+		source.registerCorsConfiguration("/**", config);
+		return source;
 
-        // need in authservice for login
-        @Bean
-        public AuthenticationManager authenticationManager(AuthenticationConfiguration configs) throws Exception {
-                return configs.getAuthenticationManager();
-        }
+	}
+
+	// need in authservice for login
+	@Bean
+	public AuthenticationManager authenticationManager(AuthenticationConfiguration configs) throws Exception {
+		return configs.getAuthenticationManager();
+	}
 
 }

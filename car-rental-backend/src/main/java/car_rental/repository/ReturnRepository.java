@@ -9,16 +9,14 @@ import java.util.Optional;
 @Repository
 public interface ReturnRepository extends JpaRepository<Return, String> {
 
-    Optional<Return> findByBooking_Id(String bookingId);
+	Optional<Return> findByBooking_Id(String bookingId);
 
-    List<Return> findByIsLate(Boolean isLate);
+	List<Return> findByIsLate(Boolean isLate);
 
-    List<Return> findByActualReturnBetween(
-            java.time.LocalDateTime from,
-            java.time.LocalDateTime to);
+	List<Return> findByActualReturnBetween(java.time.LocalDateTime from, java.time.LocalDateTime to);
 
-    boolean existsByBooking_Id(String bookingId);
+	boolean existsByBooking_Id(String bookingId);
 
-    List<Return> findByBooking_Customer_Id(String customerId);
+	List<Return> findByBooking_Customer_Id(String customerId);
 
 }

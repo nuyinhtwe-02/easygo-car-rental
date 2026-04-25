@@ -26,57 +26,57 @@ import org.springframework.web.bind.annotation.PutMapping;
 @RequiredArgsConstructor
 public class CarVariantController {
 
-    private final CarVariantService carVariantService;
+	private final CarVariantService carVariantService;
 
-    @PostMapping(consumes = "multipart/form-data")
-    public ResponseEntity<CarVariantResponse> createVariant(@RequestPart("variant") CarVariantRequest request,
-            @RequestPart(value = "carImage", required = false) MultipartFile image) throws Exception {
-        // TODO: process POST request
+	@PostMapping(consumes = "multipart/form-data")
+	public ResponseEntity<CarVariantResponse> createVariant(@RequestPart("variant") CarVariantRequest request,
+			@RequestPart(value = "carImage", required = false) MultipartFile image) throws Exception {
+		// TODO: process POST request
 
-        CarVariantResponse response = carVariantService.createVariant(request, image);
-        return ResponseEntity.ok(response);
-    }
+		CarVariantResponse response = carVariantService.createVariant(request, image);
+		return ResponseEntity.ok(response);
+	}
 
-    @GetMapping
-    public ResponseEntity<List<CarVariantResponse>> getAllVariants() {
-        List<CarVariantResponse> responses = carVariantService.getAllVariants();
+	@GetMapping
+	public ResponseEntity<List<CarVariantResponse>> getAllVariants() {
+		List<CarVariantResponse> responses = carVariantService.getAllVariants();
 
-        return ResponseEntity.ok(responses);
-    }
+		return ResponseEntity.ok(responses);
+	}
 
-    @GetMapping("/{id}")
-    public ResponseEntity<CarVariantResponse> getVariantById(@PathVariable String id) {
-        CarVariantResponse response = carVariantService.getVariantById(id);
-        return ResponseEntity.ok(response);
-    }
+	@GetMapping("/{id}")
+	public ResponseEntity<CarVariantResponse> getVariantById(@PathVariable String id) {
+		CarVariantResponse response = carVariantService.getVariantById(id);
+		return ResponseEntity.ok(response);
+	}
 
-    @PutMapping("/{id}")
-    public ResponseEntity<CarVariantResponse> updateVariant(@PathVariable String id,
-            @RequestPart("variant") CarVariantRequest request,
-            @RequestPart(value = "carImage", required = false) MultipartFile image) throws Exception {
+	@PutMapping("/{id}")
+	public ResponseEntity<CarVariantResponse> updateVariant(@PathVariable String id,
+			@RequestPart("variant") CarVariantRequest request,
+			@RequestPart(value = "carImage", required = false) MultipartFile image) throws Exception {
 
-        CarVariantResponse response = carVariantService.updateVariant(id, request, image);
-        // TODO: process PUT request
+		CarVariantResponse response = carVariantService.updateVariant(id, request, image);
+		// TODO: process PUT request
 
-        return ResponseEntity.ok(response);
-    }
+		return ResponseEntity.ok(response);
+	}
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<String> toggleActive(@PathVariable String id) {
-        CarVariantResponse variantResponse = carVariantService.toggleActive(id);
-        return ResponseEntity
-                .ok("Variant " + (variantResponse.getIsDeleted() ? "deactivated " : "activated ") + "successfully.");
+	@DeleteMapping("/{id}")
+	public ResponseEntity<String> toggleActive(@PathVariable String id) {
+		CarVariantResponse variantResponse = carVariantService.toggleActive(id);
+		return ResponseEntity
+			.ok("Variant " + (variantResponse.getIsDeleted() ? "deactivated " : "activated ") + "successfully.");
 
-    }
+	}
 
-    @GetMapping("/browse")
-    public ResponseEntity<List<CarVariantResponse>> browseVariants(@RequestParam(required = false) String categoryId,
-            @RequestParam(required = false) String brandId, @RequestParam(required = false) String fuelType,
-            @RequestParam(required = false) String transmission) {
+	@GetMapping("/browse")
+	public ResponseEntity<List<CarVariantResponse>> browseVariants(@RequestParam(required = false) String categoryId,
+			@RequestParam(required = false) String brandId, @RequestParam(required = false) String fuelType,
+			@RequestParam(required = false) String transmission) {
 
-        List<CarVariantResponse> responses = carVariantService.browseAvailableVariants(categoryId, brandId, fuelType,
-                transmission);
-        return ResponseEntity.ok(responses);
-    }
+		List<CarVariantResponse> responses = carVariantService.browseAvailableVariants(categoryId, brandId, fuelType,
+				transmission);
+		return ResponseEntity.ok(responses);
+	}
 
 }

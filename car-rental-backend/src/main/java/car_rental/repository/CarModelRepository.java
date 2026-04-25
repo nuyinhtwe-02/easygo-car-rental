@@ -10,12 +10,12 @@ import car_rental.model.CarModel;
 @Repository
 public interface CarModelRepository extends JpaRepository<CarModel, String> {
 
-    List<CarModel> findByBrand_IdAndIsDeletedFalse(String brandId);
+	List<CarModel> findByBrand_IdAndIsDeletedFalse(String brandId);
 
-    boolean existsByNameAndBrand_IdAndIsDeletedFalse(String name, String brandId);
+	boolean existsByNameAndBrand_IdAndIsDeletedFalse(String name, String brandId);
 
-    boolean existsByNameAndBrand_Id(String name, String brandId);
+	boolean existsByNameAndBrand_Id(String name, String brandId);
 
-    List<CarModel> findByIsDeletedFalse();
+	List<CarModel> findByIsDeletedFalse();
 
 }

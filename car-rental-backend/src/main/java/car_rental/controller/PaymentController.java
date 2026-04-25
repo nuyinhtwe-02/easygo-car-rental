@@ -27,53 +27,53 @@ import org.springframework.web.bind.annotation.PathVariable;
 @RequiredArgsConstructor
 public class PaymentController {
 
-    private final PaymentService paymentService;
+	private final PaymentService paymentService;
 
-    @PostMapping("/customer")
-    public ResponseEntity<PaymentResponse> submitPayment(@RequestPart("data") PaymentRequest request,
-            @RequestPart(value = "screenshot", required = false) MultipartFile screenshot,
-            Authentication authentication) throws Exception {
-        // TODO: process POST request
-        String customerId = (String) authentication.getDetails();
+	@PostMapping("/customer")
+	public ResponseEntity<PaymentResponse> submitPayment(@RequestPart("data") PaymentRequest request,
+			@RequestPart(value = "screenshot", required = false) MultipartFile screenshot,
+			Authentication authentication) throws Exception {
+		// TODO: process POST request
+		String customerId = (String) authentication.getDetails();
 
-        return ResponseEntity.ok(paymentService.submitPayment(customerId, request, screenshot));
-    }
+		return ResponseEntity.ok(paymentService.submitPayment(customerId, request, screenshot));
+	}
 
-    @GetMapping("/customer")
-    public ResponseEntity<List<PaymentResponse>> getMyPayments(Authentication authentication) {
+	@GetMapping("/customer")
+	public ResponseEntity<List<PaymentResponse>> getMyPayments(Authentication authentication) {
 
-        String customerId = (String) authentication.getDetails();
-        return ResponseEntity.ok(paymentService.getMyPayments(customerId));
-    }
+		String customerId = (String) authentication.getDetails();
+		return ResponseEntity.ok(paymentService.getMyPayments(customerId));
+	}
 
-    @GetMapping("/customer/{id}")
-    public ResponseEntity<PaymentResponse> getMyPaymentById(Authentication authentication, @PathVariable String id) {
-        String customerId = (String) authentication.getDetails();
-        return ResponseEntity.ok(paymentService.getMyPaymentId(customerId, id));
-    }
+	@GetMapping("/customer/{id}")
+	public ResponseEntity<PaymentResponse> getMyPaymentById(Authentication authentication, @PathVariable String id) {
+		String customerId = (String) authentication.getDetails();
+		return ResponseEntity.ok(paymentService.getMyPaymentId(customerId, id));
+	}
 
-    @GetMapping("/admin")
-    public ResponseEntity<List<PaymentResponse>> getAllPayments(@RequestParam(required = false) String status) {
-        return ResponseEntity.ok(paymentService.getAllPayments(status));
-    }
+	@GetMapping("/admin")
+	public ResponseEntity<List<PaymentResponse>> getAllPayments(@RequestParam(required = false) String status) {
+		return ResponseEntity.ok(paymentService.getAllPayments(status));
+	}
 
-    @GetMapping("/admin/{id}")
-    public ResponseEntity<PaymentResponse> getPaymentById(@PathVariable String id) {
-        return ResponseEntity.ok(paymentService.getPaymentId(id));
-    }
+	@GetMapping("/admin/{id}")
+	public ResponseEntity<PaymentResponse> getPaymentById(@PathVariable String id) {
+		return ResponseEntity.ok(paymentService.getPaymentId(id));
+	}
 
-    @PatchMapping("/admin/{id}/verify")
-    public ResponseEntity<PaymentResponse> verifyPayment(Authentication authentication, @PathVariable String id) {
+	@PatchMapping("/admin/{id}/verify")
+	public ResponseEntity<PaymentResponse> verifyPayment(Authentication authentication, @PathVariable String id) {
 
-        String adminId = (String) authentication.getDetails();
-        return ResponseEntity.ok(paymentService.verifyPayment(adminId, id));
+		String adminId = (String) authentication.getDetails();
+		return ResponseEntity.ok(paymentService.verifyPayment(adminId, id));
 
-    }
+	}
 
-    @PatchMapping("/admin/{id}/reject")
-    public ResponseEntity<PaymentResponse> rejectPayment(@PathVariable String id) {
-        return ResponseEntity.ok(paymentService.rejectPayment(id));
+	@PatchMapping("/admin/{id}/reject")
+	public ResponseEntity<PaymentResponse> rejectPayment(@PathVariable String id) {
+		return ResponseEntity.ok(paymentService.rejectPayment(id));
 
-    }
+	}
 
 }

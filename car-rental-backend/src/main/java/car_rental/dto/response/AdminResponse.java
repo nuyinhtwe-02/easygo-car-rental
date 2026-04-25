@@ -10,14 +10,23 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class AdminResponse {
-    private String id;
-    private String fullName;
-    private String email;
-    private String phone;
-    private String role;
-    private Boolean isFirstLogin;
-    private Boolean isActive;
-    private String createdAt;
-    private String profileImage;
+
+	private String id;
+
+	private String fullName;
+
+	private String email;
+
+	private String phone;
+
+	private String role;
+
+	private Boolean isFirstLogin;
+
+	private Boolean isActive;
+
+	private String createdAt;
+
+	private String profileImage;
 
 }

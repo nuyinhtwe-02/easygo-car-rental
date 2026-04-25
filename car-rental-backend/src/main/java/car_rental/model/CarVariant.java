@@ -24,63 +24,68 @@ import lombok.NoArgsConstructor;
 @Builder
 public class CarVariant {
 
-    @Id
-    private String id;
+	@Id
+	private String id;
 
-    @ManyToOne
-    @JoinColumn(name = "category_id", nullable = false)
-    private Category category;
+	@ManyToOne
+	@JoinColumn(name = "category_id", nullable = false)
+	private Category category;
 
-    @ManyToOne
-    @JoinColumn(name = "model_id", nullable = false)
-    private CarModel model;
+	@ManyToOne
+	@JoinColumn(name = "model_id", nullable = false)
+	private CarModel model;
 
-    @ManyToOne
-    @JoinColumn(name = "brand_id", nullable = false)
-    private Brand brand;
+	@ManyToOne
+	@JoinColumn(name = "brand_id", nullable = false)
+	private Brand brand;
 
-    private Integer year;
+	private Integer year;
 
-    @Column(nullable = false)
-    private String color;
+	@Column(nullable = false)
+	private String color;
 
-    private Integer seats;
+	private Integer seats;
 
-    @Enumerated(EnumType.STRING)
-    @Column(name = "fuel_type")
-    private FuelType fuelType;
+	@Enumerated(EnumType.STRING)
+	@Column(name = "fuel_type")
+	private FuelType fuelType;
 
-    @Enumerated(EnumType.STRING)
-    private Transmission transmission;
+	@Enumerated(EnumType.STRING)
+	private Transmission transmission;
 
-    @Column(name = "price_per_day")
-    private Integer pricePerDay;
+	@Column(name = "price_per_day")
+	private Integer pricePerDay;
 
-    @Column(name = "price_per_hour")
-    private Integer pricePerHour;
+	@Column(name = "price_per_hour")
+	private Integer pricePerHour;
 
-    @Column(name = "penalty_rate")
-    @Builder.Default
-    private BigDecimal penaltyRate = new BigDecimal("1.50");
+	@Column(name = "penalty_rate")
+	@Builder.Default
+	private BigDecimal penaltyRate = new BigDecimal("1.50");
 
-    private String description;
+	private String description;
 
-    @Column(name = "image_url")
-    private String imageUrl;
+	@Column(name = "image_url")
+	private String imageUrl;
 
-    @Column(name = "created_at")
-    @Builder.Default
-    private LocalDateTime createdAt = LocalDateTime.now();
+	@Column(name = "created_at")
+	@Builder.Default
+	private LocalDateTime createdAt = LocalDateTime.now();
 
-    public enum FuelType {
-        PETROL, DIESEL, ELECTRIC, HYBRID
-    }
+	public enum FuelType {
 
-    public enum Transmission {
-        AUTOMATIC, MANUAL
-    }
+		PETROL, DIESEL, ELECTRIC, HYBRID
 
-    @Column(name = "is_deleted")
-    @Builder.Default
-    private Boolean isDeleted = false;
+	}
+
+	public enum Transmission {
+
+		AUTOMATIC, MANUAL
+
+	}
+
+	@Column(name = "is_deleted")
+	@Builder.Default
+	private Boolean isDeleted = false;
+
 }
