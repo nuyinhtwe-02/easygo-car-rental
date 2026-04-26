@@ -15,7 +15,6 @@ import car_rental.dto.response.BookingResponse;
 import car_rental.model.Admin;
 import car_rental.model.Booking;
 import car_rental.model.Car;
-import car_rental.model.CarVariant;
 import car_rental.model.Customer;
 import car_rental.model.Notification;
 import car_rental.model.Return;
@@ -28,9 +27,11 @@ import car_rental.util.EnumConverter;
 import car_rental.util.IdGenerator;
 import lombok.RequiredArgsConstructor;
 
+
 @Service
 @RequiredArgsConstructor
 public class BookingService {
+
 
     private final BookingRepository bookingRepository;
     private final CarRepository carRepository;
@@ -38,7 +39,7 @@ public class BookingService {
     private final AdminRepository adminRepository;
     private final ReturnRepository returnRepository;
     private final NotificationService notificationService;
-    ObjectMapper mapper = new ObjectMapper();
+    private final ObjectMapper mapper;
 
     public BookingResponse createBooking(String customerId, BookingRequest request) {
         long days;
@@ -167,6 +168,18 @@ public class BookingService {
         }
         booking.setStatus(Booking.Status.CANCELLED);
         bookingRepository.save(booking);
+        List<Admin> admins = adminRepository.findAll();
+        admins.forEach(admin ->
+                    notificationService.create(
+                        admin.getId(),
+                        Notification.RecipientType.ADMIN,
+                        "Booking Cancelled",
+                        booking.getCustomer().getFullName() +
+                        " cancelled booking " + booking.getId(),
+                        Notification.NotificationType.BOOKING_CANCELLED,
+                        booking.getId()
+    )
+);
         return mapTBookingResponse(booking);
     }
 
@@ -215,6 +228,22 @@ public class BookingService {
         carRepository.save(car);
 
         bookingRepository.save(booking);
+   
+        notificationService.create(
+            booking.getCustomer().getId(),
+            Notification.RecipientType.CUSTOMER,
+            "Booking Approved! ",
+            "Your " +
+            booking.getCar().getVariant().getBrand().getName() + " " +
+            booking.getCar().getVariant().getModel().getName() +
+            " booking has been approved. " +
+            "Please proceed with payment of " +
+            booking.getTotalAmount() + " MMK.",
+            Notification.NotificationType.BOOKING_APPROVED,
+            booking.getId()
+        );
+        
+      
         return mapTBookingResponse(booking);
 
     }
@@ -230,6 +259,15 @@ public class BookingService {
         booking.getCar().setStatus(Car.Status.AVAILABLE);
         carRepository.save(booking.getCar());
         bookingRepository.save(booking);
+        notificationService.create(
+            booking.getCustomer().getId(),
+            Notification.RecipientType.CUSTOMER,
+            "Booking Rejected ",
+            "Your booking has been rejected. " +
+            "Reason: " + adminNote,
+            Notification.NotificationType.BOOKING_REJECTED,
+            booking.getId()
+        );
         return mapTBookingResponse(booking);
 
     }

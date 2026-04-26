@@ -38,7 +38,7 @@ public class SecurityConfig {
 					"/api/auth/customer/reset-password", "/api/auth/customer/verify-email",
 					"/api/admins/verify-and-create", "/uploads/car-variants/**", "/api/variants/browse",
 					"/uploads/payments/**", "/uploads/profiles/**", "/uploads/licenses/**", "/api/categories/**",
-					"/api/brands/**", "/api/models/**", "/api/variants/**", "api/cars/**", "/api/notifications/stream"
+					"/api/brands/**", "/api/models/**", "/api/variants/**", "api/cars/**", "/api/notifications/stream","/api/notifications/**"
 
 			)
 				.permitAll()
@@ -59,7 +59,7 @@ public class SecurityConfig {
 				)
 				.hasAnyRole("ADMIN", "SUPER_ADMIN")
 
-				.requestMatchers("/api/bookings/customer/**", "/api/payments/customer/**", "/api/returns/customer/**")
+				.requestMatchers("/api/bookings/customer/**", "/api/payments/customer/**", "/api/returns/customer/**" )
 				.hasRole("CUSTOMER")
 
 				.requestMatchers("/api/files/licenses/**", "/api/files/profiles/**")
@@ -79,9 +79,10 @@ public class SecurityConfig {
 	public CorsConfigurationSource corsConfigurationSource() {
 
 		CorsConfiguration config = new CorsConfiguration();
-		config.setAllowedOrigins(List.of("http://localhost:5173"));
+		config.setAllowedOrigins(List.of("http://localhost:5173", "http://localhost:5174" ));
 		config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "PATCH"));
 		config.setAllowedHeaders(List.of("*"));
+                config.setExposedHeaders(List.of("Content-Type", "Cache-Control")); 
 		config.setAllowCredentials(true);
 		UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
 		// apply cors config to all routes

@@ -155,7 +155,7 @@ const MyPayments = () => {
           <div className='py-20 text-center text-gray-400'>Loading...</div>
         ) : payments.length === 0 ? (
           <div className='py-20 text-center text-gray-400'>
-            <div className='mb-4 text-5xl'>💳</div>
+            {/* <div className='mb-4 text-5xl'>💳</div> */}
             <p>No payments yet</p>
             <button
               onClick={() => navigate('/my-bookings')}
@@ -251,7 +251,9 @@ const MyPayments = () => {
                           </div>
                           <p className='mb-1 font-semibold text-gray-800'> {p.carInfo}</p>
                           <p className='mb-1 text-xs text-gray-400'>Booking: {p.bookingId}</p>
-                          <p className='text-sm text-gray-500'>Method: {p.paymentMethod || 'Not yet paid'}</p>
+                          {/* <p className='text-sm text-gray-500'>
+                            Method: {p.paymentMethod === 'CASH' ? 'CASH' : p.paymentMethod || 'Not yet paid'}
+                          </p> */}
                           {p.verifiedBy && <p className='text-sm text-green-600'>Verified by: {p.verifiedBy}</p>}
                           <p className='mt-1 text-xs text-gray-400'>{formatDate(p.paymentDate)}</p>
                         </div>

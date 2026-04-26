@@ -16,8 +16,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class BrandService {
 
-	private final BrandRepository brandRepository;
-
+    private final BrandRepository brandRepository;
 	public BrandResponse createBrand(BrandRequest request) {
 		if (brandRepository.existsByName(request.getName())) {
 			throw new RuntimeException("Brand already exists.");

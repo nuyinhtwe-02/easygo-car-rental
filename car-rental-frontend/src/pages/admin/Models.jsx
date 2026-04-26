@@ -253,7 +253,7 @@ const Models = () => {
       )}
     </div>
   );
-  s;
+  // s;
 };
 
 export default Models;

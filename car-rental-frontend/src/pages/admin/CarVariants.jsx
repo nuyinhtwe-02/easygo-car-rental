@@ -294,6 +294,7 @@ const CarVariants = () => {
                   <tr>
                     {' '}
                     {[
+                      'ID',
                       'Image',
                       'Brand/Model',
                       'Category',

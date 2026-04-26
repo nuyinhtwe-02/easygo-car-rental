@@ -5,7 +5,7 @@ import { useAuth } from '../../context/AuthContext';
 import CustomerNavbar from '../../components/customer/Navbar';
 
 const Profile = () => {
-  const { user, login } = useAuth();
+  const { user, login, authLoading } = useAuth();
 
   const [loading, setLoading] = useState(false);
   const [activeTab, setActiveTab] = useState('profile');
@@ -20,6 +20,9 @@ const Profile = () => {
     fullName: '',
     phone: '',
     address: '',
+    profileImage: '',
+    licenseFrontImage: '',
+    licenseBack: '',
   });
 
   const [passwordData, setPasswordData] = useState({
@@ -29,49 +32,47 @@ const Profile = () => {
   });
 
   useEffect(() => {
-    if (user) {
-      setProfileData({
-        fullName: user.fullName || '',
-        phone: user.phone || '',
-        address: user.address || '',
-      });
-      if (user.profileImage) {
-        setImgPreview(`http://localhost:8080${user.profileImage}`);
-      }
-    }
-  }, [user]);
+    if (!user || authLoading) return;
+    setProfileData({
+      fullName: user.fullName || '',
+      phone: user.phone || '',
+      address: user.address || '',
+      profileImage: user.profileImage || '',
+      licenseFrontImage: user.licenseFrontImage || '',
+      licenseBack: user.licenseBackImage || '',
+    });
+    if (user.profileImage) setImgPreview(`http://localhost:8080${user.profileImage}`);
+    if (user.licenseFrontImage) setFrontPreview(`http://localhost:8080${user.licenseFrontImage}`);
+    if (user.licenseBackImage) setBackPreview(`http://localhost:8080${user.licenseBackImage}`);
+  }, [user, authLoading]);
 
   const handleUpdateProfile = async (e) => {
     e.preventDefault();
     setLoading(true);
     try {
+      const payload_data = {
+        fullName: profileData.fullName,
+        phone: profileData.phone?.trim() || null,
+        address: profileData.address?.trim() || null,
+      };
       const payload = new FormData();
-      payload.append('data', new Blob([JSON.stringify(profileData)], { type: 'application/json' }));
-      if (profileImage) {
-        payload.append('profileImage', profileImage);
-      }
-      if (licenseFront) {
-        payload.append('licenseFront', licenseFront);
-      }
-      if (licenseBack) {
-        payload.append('licenseBack', licenseBack);
-      }
+      payload.append('data', new Blob([JSON.stringify(payload_data)], { type: 'application/json' }));
+      if (profileImage) payload.append('profileImage', profileImage);
+      if (licenseFront) payload.append('licenseFrontImage', licenseFront);
+      if (licenseBack) payload.append('licenseBackImage', licenseBack);
 
       const res = await api.put('/api/auth/customer/profile', payload, {
-        headers: {
-          'Content-Type': 'multipart/form-data',
-        },
+        headers: { 'Content-Type': 'multipart/form-data' },
       });
-
-      const updatedUser = {
+      login(localStorage.getItem('token'), {
         ...user,
         fullName: res.data.fullName,
         phone: res.data.phone,
         address: res.data.address,
         profileImage: res.data.profileImage,
-      };
-      login(localStorage.getItem('token'), updatedUser);
-
+        licenseFrontImage: res.data.licenseFrontImage,
+        licenseBackImage: res.data.licenseBackImage,
+      });
       toast.success('Profile updated!');
     } catch (error) {
       toast.error(error.response?.data?.error || 'Failed to update profile');

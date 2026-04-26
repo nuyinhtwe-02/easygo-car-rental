@@ -14,4 +14,6 @@ public class PaymentRequest {
 
 	private String referenceNo;
 
+    private String paymentType;
+
 }

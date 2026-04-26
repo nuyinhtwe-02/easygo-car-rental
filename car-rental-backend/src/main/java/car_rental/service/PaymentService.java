@@ -1,6 +1,6 @@
 package car_rental.service;
 
-import java.io.IOException;
+
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -14,20 +14,20 @@ import car_rental.dto.response.PaymentResponse;
 import car_rental.model.Admin;
 import car_rental.model.Booking;
 import car_rental.model.Car;
+import car_rental.model.Notification;
 import car_rental.model.Payment;
-import car_rental.model.Payment.PaymentMethod;
 import car_rental.repository.AdminRepository;
 import car_rental.repository.BookingRepository;
 import car_rental.repository.CarRepository;
 import car_rental.repository.PaymentRepository;
-import car_rental.util.EnumConverter;
 import car_rental.util.IdGenerator;
 import lombok.RequiredArgsConstructor;
+import car_rental.service.NotificationService;
 
 @Service
 @RequiredArgsConstructor
 public class PaymentService {
-
+   
 	private final PaymentRepository paymentRepository;
 
 	private final BookingRepository bookingRepository;
@@ -37,6 +37,7 @@ public class PaymentService {
 	private final FileStorageService fileStorageService;
 
 	private final CarRepository carRepository;
+     private final NotificationService notificationService;
 
 	public PaymentResponse submitPayment(String customerId, PaymentRequest request, MultipartFile screenshot)
 			throws Exception {
@@ -91,6 +92,7 @@ public class PaymentService {
 			payment.setPaymentDate(LocalDateTime.now());
 
 			paymentRepository.save(payment);
+		
 			return maptToPaymentResponse(payment);
 		}
 
@@ -109,6 +111,21 @@ public class PaymentService {
 			.build();
 
 		paymentRepository.save(payment);
+			List<Admin> admins = adminRepository.findAll();
+			admins.forEach(admin ->
+				notificationService.create(
+					admin.getId(),
+					Notification.RecipientType.ADMIN,
+					"New Payment Submitted ",
+					payment.getBooking().getCustomer()
+						.getFullName() +
+					" submitted " +
+					payment.getAmount() + " MMK via " +
+					payment.getPaymentMethod().name(),
+					Notification.NotificationType.PAYMENT_SUBMITTED,
+					payment.getId()
+				)
+			);
 		return maptToPaymentResponse(payment);
 	}
 
@@ -182,6 +199,16 @@ public class PaymentService {
 		payment.getBooking().setStatus(Booking.Status.COMPLETED);
 		bookingRepository.save(payment.getBooking());
 		paymentRepository.save(payment);
+		notificationService.create(
+			payment.getBooking().getCustomer().getId(),
+			Notification.RecipientType.CUSTOMER,
+			"Payment Verified! ",
+			"Your payment of " +
+			payment.getAmount() +
+			" MMK has been verified. Thank you!",
+			Notification.NotificationType.PAYMENT_VERIFIED,
+			payment.getId()
+		);
 		return maptToPaymentResponse(payment);
 
 	}
@@ -198,8 +225,17 @@ public class PaymentService {
 		payment.getBooking().getCar().setStatus(Car.Status.AVAILABLE);
 		carRepository.save(payment.getBooking().getCar());
 		paymentRepository.save(payment);
+		notificationService.create(
+		payment.getBooking().getCustomer().getId(),
+		Notification.RecipientType.CUSTOMER,
+		"Payment Rejected",
+		"Your payment was rejected. " +
+		"Please resubmit with correct details.",
+		Notification.NotificationType.PAYMENT_REJECTED,
+		payment.getId()
+	);
 
 		return maptToPaymentResponse(payment);
 	}
 
-}
+} 

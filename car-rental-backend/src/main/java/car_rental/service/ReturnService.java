@@ -16,6 +16,7 @@ import car_rental.dto.response.ReturnResponse;
 import car_rental.model.Booking;
 import car_rental.model.Car;
 import car_rental.model.CarVariant;
+import car_rental.model.Notification;
 import car_rental.model.Payment;
 import car_rental.model.Return;
 import car_rental.repository.BookingRepository;
@@ -24,6 +25,7 @@ import car_rental.repository.PaymentRepository;
 import car_rental.repository.ReturnRepository;
 import car_rental.util.IdGenerator;
 import lombok.RequiredArgsConstructor;
+import car_rental.service.NotificationService;
 
 @Service
 @RequiredArgsConstructor
@@ -38,6 +40,7 @@ public class ReturnService {
 	private final CarRepository carRepository;
 
 	private final PaymentService paymentService;
+	private final NotificationService notificationService;
 
 	// public ReturnResponse submitReturn(String customerId, ReturnRequest request) {
 
@@ -173,8 +176,8 @@ public class ReturnService {
 		LocalDateTime expectedReturn = booking.getEndDate();
 		LocalDateTime actualReturn = request.getActualReturn();
 
-		if (actualReturn.isAfter(LocalDateTime.now())) {
-			throw new RuntimeException("Actual return date cannot be in the future");
+		if (actualReturn.isBefore(booking.getStartDate())) {
+			throw new RuntimeException("Actual return date cannot be before start date");
 		}
 
 		boolean isLate = actualReturn.isAfter(expectedReturn);
@@ -246,7 +249,34 @@ public class ReturnService {
 				.build();
 
 			paymentRepository.save(lateFeePayment);
+			if (lateFee > 0) {
+					notificationService.create(
+						booking.getCustomer().getId(),
+						Notification.RecipientType.CUSTOMER,
+						"Late Fee Applied ",
+						"A late fee of " + lateFee +
+						" MMK has been applied to your account. " +
+						"Please pay at our rental office.",
+						Notification.NotificationType.LATE_FEE_CREATED,
+						returnRecord.getId()
+					);
+				}
 		}
+        notificationService.create(
+    booking.getCustomer().getId(),
+    Notification.RecipientType.CUSTOMER,
+    isLate
+        ? "Late Return Recorded"
+        : "Car Return Recorded",
+    isLate
+        ? "Your car return has been recorded. " +
+          "Late fee of " + lateFee +
+          " MMK applied. Please pay at our office."
+        : "Your car return has been recorded. " +
+          "Thank you for returning on time!",
+    Notification.NotificationType.RETURN_RECORDED,
+    returnRecord.getId()
+);
 
 		return mapToResponse(returnRecord);
 	}

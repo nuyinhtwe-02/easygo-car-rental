@@ -2,6 +2,13 @@ import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../../api/axios';
 import toast from 'react-hot-toast';
+import {
+  MdOutlineBookmark,
+  MdPayment,
+  MdOutlineAssignmentReturn,
+  MdWarningAmber,
+  MdNotifications,
+} from 'react-icons/md';
 
 const NotificationBell = ({ isAdmin = false }) => {
   const navigate = useNavigate();
@@ -43,12 +50,17 @@ const NotificationBell = ({ isAdmin = false }) => {
       eventSourceRef.current.close();
     }
 
-    const url = `http://localhost:8080/api/notifications` + `/stream?token=${token}`;
+    const url = `http://localhost:8080/api/notifications/stream?token=${token}`;
 
     const es = new EventSource(url);
 
-    // New notification received
+    // es.addEventListener('connected', () => {
+    //   console.log('🔔 SSE connected');
+    // });
+
     es.addEventListener('notification', (e) => {
+      console.log('RAW notification received:', e.data);
+
       const n = JSON.parse(e.data);
 
       // Add to top of list
@@ -56,6 +68,11 @@ const NotificationBell = ({ isAdmin = false }) => {
 
       // Increment badge
       setUnreadCount((prev) => prev + 1);
+
+      // Play sound
+      const audio = new Audio('https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3');
+      audio.volume = 0.5;
+      audio.play().catch(() => {});
 
       // Show toast
       toast(n.title, {
@@ -68,15 +85,10 @@ const NotificationBell = ({ isAdmin = false }) => {
       });
     });
 
-    // Connection confirmed
-    es.addEventListener('connected', () => {
-      console.log('🔔 SSE connected');
-    });
-
-    // Error → reconnect after 5s
-    es.onerror = () => {
+    es.onerror = (err) => {
       es.close();
       console.log('SSE reconnecting in 5s...');
+      console.error('SSE error:', err);
       setTimeout(connectSSE, 5000);
     };
 
@@ -87,9 +99,10 @@ const NotificationBell = ({ isAdmin = false }) => {
     setLoading(true);
     try {
       const res = await api.get('/api/notifications');
+      console.log('Fetched notifications:', res.data); // ← add this
       setNotifications(res.data);
-    } catch {
-      // silent
+    } catch (error) {
+      console.error('Failed to fetch:', error); // ← add this
     } finally {
       setLoading(false);
     }
@@ -146,11 +159,11 @@ const NotificationBell = ({ isAdmin = false }) => {
   };
 
   const getIcon = (type) => {
-    if (type?.includes('BOOKING')) return '📋';
-    if (type?.includes('PAYMENT')) return '💳';
-    if (type?.includes('RETURN')) return '↩️';
-    if (type?.includes('LATE_FEE')) return '⚠️';
-    return '🔔';
+    if (type?.includes('BOOKING')) return <MdOutlineBookmark className='text-blue-500' size={18} />;
+    if (type?.includes('PAYMENT')) return <MdPayment className='text-green-500' size={18} />;
+    if (type?.includes('RETURN')) return <MdOutlineAssignmentReturn className='text-orange-500' size={18} />;
+    if (type?.includes('LATE_FEE')) return <MdWarningAmber className='text-red-500' size={18} />;
+    return <MdNotifications className='text-gray-500' size={18} />;
   };
 
   const formatTime = (dateStr) => {
@@ -224,7 +237,7 @@ const NotificationBell = ({ isAdmin = false }) => {
               <div className='p-6 text-center text-sm text-gray-400'>Loading...</div>
             ) : notifications.length === 0 ? (
               <div className='p-8 text-center text-gray-400'>
-                <div className='mb-2 text-4xl'>🔔</div>
+                {/* <div className='mb-2 text-4xl'>🔔</div> */}
                 <p className='text-sm'>No notifications yet</p>
               </div>
             ) : (

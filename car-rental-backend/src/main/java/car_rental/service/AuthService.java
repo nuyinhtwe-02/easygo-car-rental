@@ -267,6 +267,11 @@ public class AuthService {
 			.email(customer.getEmail())
 			.role("CUSTOMER")
 			.isFirstLogin(false)
+			 .profileImage(customer.getProfileImage())      
+				.licenseFrontImage(customer.getLicenseFrontImage()) 
+				.licenseBackImage(customer.getLicenseBackImage())  
+				.phone(customer.getPhone())                    
+				.address(customer.getAddress())
 			.build();
 
 	}

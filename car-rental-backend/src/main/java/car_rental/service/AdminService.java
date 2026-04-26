@@ -129,7 +129,7 @@ public class AdminService {
 			.role(admin.getRole().name())
 			.isFirstLogin(admin.getIsFirstLogin())
 			.isActive(admin.getIsActive())
-			.createdAt(admin.getCreatedAt().toString())
+        .createdAt(admin.getCreatedAt() != null ? admin.getCreatedAt().toString() : null) 
 			.build();
 	}
 

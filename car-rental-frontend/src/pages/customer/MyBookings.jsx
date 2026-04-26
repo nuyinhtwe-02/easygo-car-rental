@@ -97,7 +97,7 @@ const MyBookings = () => {
           <div className='py-20 text-center text-gray-400'>Loading...</div>
         ) : filteredBookings.length === 0 ? (
           <div className='py-20 text-center text-gray-400'>
-            <div className='mb-4 text-5xl'>📋</div>
+            {/* <div className='mb-4 text-5xl'>📋</div> */}
             <p>No bookings found</p>
             <button
               onClick={() => navigate('/browse')}
@@ -115,7 +115,7 @@ const MyBookings = () => {
                     {b.status === 'COMPLETED' && (
                       <div className='mt-2'>
                         {b.isReturned ? (
-                          <div className='flex items-center gap-2'>
+                          <div className='mb-3 flex items-center gap-2'>
                             <span className='rounded-full bg-green-100 px-2 py-1 text-xs font-medium text-green-700'>
                               Car Returned
                             </span>

@@ -24,5 +24,11 @@ public class AuthResponse {
 	private Boolean isFirstLogin;
 
 	private String profileImage;
+	 private String licenseFrontImage; 
+    private String licenseBackImage;   
+    private String phone;              
+    private String address;           
+    private Boolean isActive;         
+    private Boolean isVerified; 
 
 }
